@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion Système - Tire Recycle S.A.S</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:wght@700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- VARIABLES DE COULEURS PREMIUM --- */
+        :root {
+            --emerald-main: #0e6b4c; 
+            --emerald-dark: #052e20;
+            --emerald-light: #e6f3ef;
+            --text-main: #2C3E50;
+            --text-muted: #8392a5;
+            --bg-light: #FAF9F6;
+            --border-light: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            overflow: hidden; /* Empêche le scroll sur la page de connexion */
+        }
+
+        .font-serif { font-family: "Playfair Display", serif; }
+
+        /* --- PANNEAU GAUCHE (BRANDING) --- */
+        .auth-bg {
+            position: relative;
+            background: url('https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+        }
+        
+        .auth-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            /* Dégradé émeraude ultra-premium avec effet de transparence */
+            background: linear-gradient(135deg, rgba(5, 46, 32, 0.95) 0%, rgba(14, 107, 76, 0.85) 100%);
+            backdrop-filter: blur(3px);
+        }
+
+        .auth-content {
+            position: relative; z-index: 2; padding: 40px;
+            animation: fadeSlideUp 1s ease-out forwards;
+        }
+
+        .auth-logo {
+            width: 80px; height: 80px; border-radius: 50%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3); margin-bottom: 25px;
+            border: 3px solid rgba(255,255,255,0.2);
+        }
+
+        .system-badge {
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px); padding: 8px 16px; border-radius: 50px;
+            font-family: "JetBrains Mono", monospace; font-size: 0.8rem; letter-spacing: 1px;
+            color: rgba(255,255,255,0.9); margin-top: 40px; display: inline-flex; gap: 15px;
+        }
+
+        /* --- PANNEAU DROIT (FORMULAIRE) --- */
+        .auth-form-container {
+            width: 100%; max-width: 450px; margin: 0 auto;
+            animation: fadeIn 1.2s ease-out forwards;
+        }
+
+        .auth-logo-mobile {
+            width: 60px; height: 60px; border-radius: 50%; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Champs de texte personnalisés */
+        .form-floating > .form-control {
+            background-color: var(--bg-light);
+            border: 2px solid transparent;
+            border-bottom: 2px solid var(--border-light);
+            border-radius: 12px 12px 0 0;
+            padding-left: 20px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: none !important;
+        }
+        
+        .form-floating > .form-control:focus {
+            background-color: white;
+            border-bottom-color: var(--emerald-main);
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(14, 107, 76, 0.05) !important;
+        }
+
+        .form-floating > label {
+            padding-left: 20px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .form-floating > .form-control:focus ~ label,
+        .form-floating > .form-control:not(:placeholder-shown) ~ label {
+            color: var(--emerald-main);
+            transform: scale(0.85) translateY(-0.75rem) translateX(0.15rem);
+            font-weight: 700;
+        }
+
+        /* Bouton Eye pour le mot de passe */
+        .btn-toggle-pass {
+            position: absolute; top: 50%; right: 15px; transform: translateY(-50%);
+            background: none; border: none; color: var(--text-muted); font-size: 1.1rem;
+            z-index: 5; transition: 0.2s;
+        }
+        .btn-toggle-pass:hover { color: var(--emerald-main); }
+
+        /* Checkbox personnalisée */
+        .custom-checkbox:checked {
+            background-color: var(--emerald-main); border-color: var(--emerald-main);
+        }
+
+        /* Bouton de connexion */
+        .btn-emerald {
+            background: linear-gradient(135deg, var(--emerald-main) 0%, var(--emerald-dark) 100%);
+            color: white; border: none; border-radius: 12px;
+            font-size: 1rem; letter-spacing: 0.5px;
+            transition: all 0.3s ease; position: relative; overflow: hidden;
+        }
+        .btn-emerald:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px rgba(14, 107, 76, 0.3);
+            color: white;
+        }
+        
+        .text-emerald { color: var(--emerald-main); transition: 0.2s; }
+        .text-emerald:hover { color: var(--emerald-dark); text-decoration: underline !important; }
+
+        /* Animations */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Responsive */
+        @media (max-width: 991px) {
+            body { overflow-y: auto; background-color: white; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container-fluid vh-100 p-0">
+        <div class="row g-0 h-100">
+            
+            <!-- PANNEAU GAUCHE : BRANDING (Masqué sur mobile) -->
+            <div class="col-lg-6 d-none d-lg-flex auth-bg align-items-center justify-content-center">
+                <div class="auth-overlay"></div>
+                
+                <div class="auth-content text-center text-white">
+                    <img src="logo.png" alt="Tire Recycle" class="auth-logo" onerror="this.src='https://ui-avatars.com/api/?name=TR&background=fff&color=0e6b4c'">
+                    
+                    <h1 class="font-serif fw-bold display-4 mb-3">Tire Recycle</h1>
+                    <p class="fs-5 opacity-75 fw-light" style="max-width: 400px; margin: 0 auto;">
+                        Plateforme de gestion logistique, traçabilité IA et marketplace B2B.
+                    </p>
+                    
+                    <div class="system-badge">
+                        <span><i class="fa-solid fa-server text-success me-2"></i>Node.js v20</span>
+                        <span class="opacity-50">|</span>
+                        <span><i class="fa-solid fa-database text-info me-2"></i>MySQL Securisé</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANNEAU DROIT : FORMULAIRE DE CONNEXION -->
+            <div class="col-lg-6 d-flex align-items-center justify-content-center bg-white p-4">
+                <div class="auth-form-container">
+                    
+                    <!-- En-tête mobile uniquement -->
+                    <div class="text-center mb-5 d-lg-none">
+                        <img src="logo.png" alt="Tire Recycle" class="auth-logo-mobile mb-3" onerror="this.src='https://ui-avatars.com/api/?name=TR&background=0e6b4c&color=fff'">
+                        <h2 class="font-serif fw-bold text-dark mb-0">Tire Recycle</h2>
+                    </div>
+
+                    <!-- Titre du formulaire -->
+                    <div class="mb-5">
+                        <h2 class="fw-bold mb-2" style="color: #1a1a1a;">Espace Administrateur</h2>
+                        <p class="text-muted">Veuillez renseigner vos identifiants pour accéder au cockpit du système.</p>
+                    </div>
+
+                    <!-- FORMULAIRE -->
+                    <form id="adminLoginForm">
+                        
+                        <!-- Input Email -->
+                        <div class="form-floating mb-4">
+                            <input type="email" class="form-control" id="adminEmail" placeholder="nom@exemple.com" required value="admin@tirerecycle.com">
+                            <label for="adminEmail"><i class="fa-regular fa-envelope me-2"></i>Adresse Email</label>
+                        </div>
+
+                        <!-- Input Password -->
+                        <div class="form-floating mb-4 position-relative">
+                            <input type="password" class="form-control" id="adminPassword" placeholder="Mot de passe" required value="masterSLED2026">
+                            <label for="adminPassword"><i class="fa-solid fa-lock me-2"></i>Mot de passe</label>
+                            
+                            <!-- Toggle Password Visibility -->
+                            <button type="button" class="btn-toggle-pass" id="togglePassBtn" tabindex="-1">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+
+                        <!-- Options supplémentaires -->
+                        <div class="d-flex justify-content-between align-items-center mb-5">
+                            <div class="form-check">
+                                <input class="form-check-input custom-checkbox" type="checkbox" id="rememberMe" checked>
+                                <label class="form-check-label small fw-bold text-muted" for="rememberMe" style="cursor: pointer;">
+                                    Se souvenir de ma session
+                                </label>
+                            </div>
+                            <a href="#" class="text-emerald text-decoration-none small fw-bold">Mot de passe oublié ?</a>
+                        </div>
+
+                        <!-- Bouton de soumission -->
+                        <button type="submit" class="btn btn-emerald w-100 py-3 fw-bold shadow-sm" id="loginBtn">
+                            <span id="btnText">Ouvrir la session système</span>
+                            <i class="fa-solid fa-arrow-right-to-bracket ms-2" id="btnIcon"></i>
+                        </button>
+                    </form>
+
+                    <!-- Footer Sécurité -->
+                    <div class="text-center mt-5 pt-4 border-top border-light">
+                        <p class="small text-muted mb-1">
+                            <i class="fa-solid fa-shield-halved me-1 text-emerald"></i> Accès restreint au personnel habilité et tracé.
+                        </p>
+                        <p class="small text-muted mb-0" style="font-size: 0.75rem;">&copy; 2026 Tire Recycle S.A.S. Infrastructure Protégée.</p>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- GESTION DE LA CONNEXION -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        
+        const loginForm = document.getElementById('adminLoginForm');
+        const togglePassBtn = document.getElementById('togglePassBtn');
+        const passInput = document.getElementById('adminPassword');
+        const loginBtn = document.getElementById('loginBtn');
+        const btnText = document.getElementById('btnText');
+        const btnIcon = document.getElementById('btnIcon');
+
+        // 1. Fonctionnalité : Afficher/Masquer le mot de passe
+        togglePassBtn.addEventListener('click', () => {
+            if (passInput.type === 'password') {
+                passInput.type = 'text';
+                togglePassBtn.innerHTML = '<i class="fa-regular fa-eye-slash"></i>';
+            } else {
+                passInput.type = 'password';
+                togglePassBtn.innerHTML = '<i class="fa-regular fa-eye"></i>';
+            }
+        });
+
+        // 2. Fonctionnalité : Connexion réelle au Backend Node.js
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault(); // Empêche le rechargement de la page
+
+            const email = document.getElementById('adminEmail').value;
+            const password = passInput.value;
+
+            // --- UI : État de chargement ---
+            loginBtn.disabled = true;
+            btnText.innerText = "Vérification cryptographique...";
+            btnIcon.className = "fa-solid fa-circle-notch fa-spin ms-2";
+            loginBtn.style.opacity = "0.8";
+
+            try {
+                // Appel réel vers l'API Node.js (auth.js)
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: email, password: password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    // Succès de l'authentification
+                    btnText.innerText = "Accès Autorisé";
+                    btnIcon.className = "fa-solid fa-check text-white ms-2";
+                    loginBtn.style.background = "#1abc9c"; // Vert succès
+                    
+                    // --- SAUVEGARDE DU BADGE D'ACCÈS (TOKEN JWT) ---
+                    // C'est ce qui permet de naviguer sur les pages d'administration en toute sécurité
+                    localStorage.setItem('tireRecycleToken', data.token);
+                    localStorage.setItem('adminName', data.user.nom);
+                    localStorage.setItem('adminRole', data.user.role);
+                    
+                    // Redirection vers le dashboard après 1 seconde
+                    setTimeout(() => {
+                        window.location.href = "adminmarketplace.html"; // Remplace par le nom exact de ton cockpit
+                    }, 1000);
+
+                } else {
+                    // Le backend a refusé l'accès (mauvais mot de passe, compte banni, etc.)
+                    throw new Error(data.message);
+                }
+
+            } catch (error) {
+                // Échec et restauration de l'interface
+                loginBtn.disabled = false;
+                btnText.innerText = "Ouvrir la session système";
+                btnIcon.className = "fa-solid fa-arrow-right-to-bracket ms-2";
+                loginBtn.style.opacity = "1";
+                
+                // Affichage propre du message d'erreur renvoyé par le backend
+                alert("Accès refusé : " + (error.message || "Impossible de joindre le serveur d'authentification."));
+                passInput.value = ""; // Vide le mot de passe par mesure de sécurité
+            }
+        });
+
+    });
+</script>
+</body>
+</html>

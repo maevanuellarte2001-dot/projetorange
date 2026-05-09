@@ -207,9 +207,7 @@
                         <h2 class="font-serif fw-bold mb-1">Utilisateurs & Accès</h2>
                         <p class="text-muted mb-0">Gérez les comptes clients, les professionnels et les droits d'administration.</p>
                     </div>
-                    <button class="btn btn-emerald" data-bs-toggle="modal" data-bs-target="#addUserModal">
-                        <i class="fa-solid fa-user-plus me-2"></i>Nouvel Utilisateur
-                    </button>
+                    
                 </div>
 
                 <!-- KPI CARDS -->
@@ -285,195 +283,168 @@
         </main>
     </div>
 
-    <!-- MODAL : AJOUTER UTILISATEUR -->
-    <div class="modal fade" id="addUserModal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content" style="border-radius: 20px; border: none;">
-                <div class="modal-header border-0 pb-0">
-                    <h5 class="modal-title font-serif fw-bold fs-4">Créer un compte</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <form id="addUserForm">
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-muted">Nom Complet</label>
-                            <input type="text" class="form-control rounded-3" id="newUserName" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-muted">Adresse Email</label>
-                            <input type="email" class="form-control rounded-3" id="newUserEmail" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-muted">Rôle d'accès</label>
-                            <select class="form-select rounded-3" id="newUserRole">
-                                <option value="client">Client Standard</option>
-                                <option value="pro">Professionnel / Partenaire (B2B)</option>
-                                <option value="admin">Administrateur Système</option>
-                            </select>
-                        </div>
-                        <div class="mb-4">
-                            <label class="form-label small fw-bold text-muted">Mot de passe provisoire</label>
-                            <input type="password" class="form-control rounded-3" id="newUserPass" required>
-                        </div>
-                        <button type="submit" class="btn btn-emerald w-100">Créer l'utilisateur</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- SCRIPTS DE GESTION -->
     <script>
-        // --- DONNÉES FICTIVES DE DÉMONSTRATION ---
-        // (En attendant ton fichier utilisateurs.js / backend Node.js)
-        window.usersData = [
-            { id: 1, nom: "Eric Lorryl SOBZE", email: "eric@tirerecycle.com", role: "admin", date: "2026-01-15", statut: "actif" },
-            { id: 2, nom: "Garage Michelin D.", email: "contact@michelin-douala.cm", role: "pro", date: "2026-03-10", statut: "actif" },
-            { id: 3, nom: "Paul Ndiaye", email: "paul.n@gmail.com", role: "client", date: "2026-04-22", statut: "actif" },
-            { id: 4, nom: "Marie Tchuente", email: "marie.t@yahoo.fr", role: "client", date: "2026-05-01", statut: "banni" },
-            { id: 5, nom: "Logistique Express", email: "transport@log-express.cm", role: "pro", date: "2026-05-04", statut: "actif" }
-        ];
+    window.allUsers = [];
 
-        document.addEventListener('DOMContentLoaded', () => {
-            // Sidebar Mobile Toggle
-            const mobileToggle = document.getElementById('mobileToggle');
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('sidebarOverlay');
+    document.addEventListener('DOMContentLoaded', () => {
+        // Gestion Sidebar Mobile
+        const mobileToggle = document.getElementById('mobileToggle');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
 
-            function toggleSidebar() { sidebar.classList.toggle('active'); overlay.classList.toggle('active'); }
-            if(mobileToggle) mobileToggle.addEventListener('click', toggleSidebar);
-            if(overlay) overlay.addEventListener('click', toggleSidebar);
+        function toggleSidebar() { sidebar.classList.toggle('active'); overlay.classList.toggle('active'); }
+        if(mobileToggle) mobileToggle.addEventListener('click', toggleSidebar);
+        if(overlay) overlay.addEventListener('click', toggleSidebar);
 
-            // Initialiser l'affichage
-            renderUsersTable(window.usersData);
-            updateKPIs(window.usersData);
+        // Initialisation : Chargement depuis MySQL
+        loadUsers();
 
-            // Filtrage par texte et rôle
-            const searchInput = document.getElementById('searchInput');
-            const roleFilter = document.getElementById('roleFilter');
+        // Écouteurs pour le filtrage
+        document.getElementById('searchInput').addEventListener('input', applyFilters);
+        document.getElementById('roleFilter').addEventListener('change', applyFilters);
+    });
 
-            function applyFilters() {
-                const term = searchInput.value.toLowerCase();
-                const role = roleFilter.value;
+    // --- CHARGEMENT DES DONNÉES ---
+    async function loadUsers() {
+        const tbody = document.getElementById('userTableBody');
+        try {
+            const res = await fetch('/api/admin/utilisateurs');
+            if (!res.ok) throw new Error("Erreur de récupération");
+            
+            const data = await res.json();
+            
+            if (data.success) {
+                window.allUsers = data.utilisateurs;
+                
+                // Mise à jour 100% dynamique des KPI
+                document.getElementById('kpiTotal').innerText = data.kpis.total;
+                document.getElementById('kpiPro').innerText = data.kpis.pro;
+                document.getElementById('kpiAdmin').innerText = data.kpis.admin;
 
-                const filtered = window.usersData.filter(u => {
-                    const matchText = u.nom.toLowerCase().includes(term) || u.email.toLowerCase().includes(term);
-                    const matchRole = role === 'all' || u.role === role;
-                    return matchText && matchRole;
-                });
-                renderUsersTable(filtered);
+                // Affichage du tableau
+                renderUsersTable(window.allUsers);
             }
+        } catch (error) {
+            console.error(error);
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-danger">Erreur de connexion à la base de données.</td></tr>';
+        }
+    }
 
-            searchInput.addEventListener('input', applyFilters);
-            roleFilter.addEventListener('change', applyFilters);
+    // --- FONCTION DE FILTRAGE ---
+    function applyFilters() {
+        const term = document.getElementById('searchInput').value.toLowerCase();
+        const role = document.getElementById('roleFilter').value;
 
-            // Ajout d'un utilisateur (Simulation Frontend)
-            document.getElementById('addUserForm').addEventListener('submit', (e) => {
-                e.preventDefault();
-                const nom = document.getElementById('newUserName').value;
-                const email = document.getElementById('newUserEmail').value;
-                const role = document.getElementById('newUserRole').value;
-
-                const newUser = {
-                    id: window.usersData.length + 1,
-                    nom: nom,
-                    email: email,
-                    role: role,
-                    date: new Date().toISOString().split('T')[0],
-                    statut: "actif"
-                };
-
-                window.usersData.unshift(newUser); // Ajoute au début
-                
-                // Fermer la modale et réinitialiser
-                bootstrap.Modal.getInstance(document.getElementById('addUserModal')).hide();
-                e.target.reset();
-                
-                applyFilters();
-                updateKPIs(window.usersData);
-                
-                // Notification (Alerte basique)
-                alert("Utilisateur créé avec succès ! (Simulation locale)");
-            });
+        const filtered = window.allUsers.filter(u => {
+            const matchText = u.nom.toLowerCase().includes(term) || u.email.toLowerCase().includes(term);
+            const matchRole = role === 'all' || u.role === role;
+            return matchText && matchRole;
         });
+        renderUsersTable(filtered);
+    }
 
-        // --- FONCTIONS DE RENDU ---
-        function updateKPIs(data) {
-            document.getElementById('kpiTotal').innerText = data.length;
-            document.getElementById('kpiPro').innerText = data.filter(u => u.role === 'pro').length;
-            document.getElementById('kpiAdmin').innerText = data.filter(u => u.role === 'admin').length;
+    // --- AFFICHAGE DU TABLEAU ---
+    function renderUsersTable(users) {
+        const tbody = document.getElementById('userTableBody');
+        tbody.innerHTML = '';
+
+        if (users.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">Aucun utilisateur trouvé.</td></tr>';
+            return;
         }
 
-        function renderUsersTable(users) {
-            const tbody = document.getElementById('userTableBody');
-            tbody.innerHTML = '';
+        users.forEach(user => {
+            let roleBadge = '';
+            if(user.role === 'admin') roleBadge = '<span class="badge-role role-admin"><i class="fa-solid fa-shield-halved me-1"></i> Admin</span>';
+            else if(user.role === 'pro') roleBadge = '<span class="badge-role role-pro"><i class="fa-solid fa-building me-1"></i> Pro B2B</span>';
+            else roleBadge = '<span class="badge-role role-client"><i class="fa-solid fa-user me-1"></i> Client</span>';
 
-            if (users.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">Aucun utilisateur trouvé.</td></tr>';
-                return;
-            }
+            let statusHtml = user.statut === 'actif' 
+                ? '<span class="status-dot status-active"></span> Actif'
+                : '<span class="status-dot status-banned"></span> Suspendu';
 
-            users.forEach(user => {
-                // Formatting Role
-                let roleBadge = '';
-                if(user.role === 'admin') roleBadge = '<span class="badge-role role-admin"><i class="fa-solid fa-shield-halved me-1"></i> Admin</span>';
-                else if(user.role === 'pro') roleBadge = '<span class="badge-role role-pro"><i class="fa-solid fa-building me-1"></i> Pro B2B</span>';
-                else roleBadge = '<span class="badge-role role-client"><i class="fa-solid fa-user me-1"></i> Client</span>';
+            let dateObj = new Date(user.date);
+            let dateStr = dateObj.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
 
-                // Formatting Status
-                let statusHtml = user.statut === 'actif' 
-                    ? '<span class="status-dot status-active"></span> Actif'
-                    : '<span class="status-dot status-banned"></span> Suspendu';
+            // On ne peut pas se bannir soi-même ou supprimer un autre admin (sécurité basique)
+            const isSuperAdmin = user.role === 'admin';
 
-                // Formatting Date
-                let dateObj = new Date(user.date);
-                let dateStr = dateObj.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
-
-                tbody.innerHTML += `
-                    <tr>
-                        <td>
-                            <div class="user-cell">
-                                <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(user.nom)}&background=random&color=fff" class="user-avatar" alt="Avatar">
-                                <div class="user-info">
-                                    <p class="user-name">${user.nom}</p>
-                                    <p class="user-email">${user.email}</p>
-                                </div>
+            tbody.innerHTML += `
+                <tr>
+                    <td>
+                        <div class="user-cell">
+                            <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(user.nom)}&background=random&color=fff" class="user-avatar" alt="Avatar">
+                            <div class="user-info">
+                                <p class="user-name">${user.nom}</p>
+                                <p class="user-email">${user.email}</p>
                             </div>
-                        </td>
-                        <td>${roleBadge}</td>
-                        <td class="font-mono text-muted text-sm">${dateStr}</td>
-                        <td class="small fw-bold">${statusHtml}</td>
-                        <td class="text-end">
-                            <button class="action-icon-btn" title="Modifier"><i class="fa-solid fa-pen"></i></button>
-                            <button class="action-icon-btn btn-ban" onclick="toggleBan(${user.id})" title="${user.statut === 'actif' ? 'Suspendre' : 'Réactiver'}">
-                                <i class="fa-solid ${user.statut === 'actif' ? 'fa-ban' : 'fa-check'}"></i>
-                            </button>
-                            <button class="action-icon-btn text-danger" onclick="deleteUser(${user.id})" title="Supprimer"><i class="fa-solid fa-trash"></i></button>
-                        </td>
-                    </tr>
-                `;
-            });
+                        </div>
+                    </td>
+                    <td>${roleBadge}</td>
+                    <td class="font-mono text-muted text-sm">${dateStr}</td>
+                    <td class="small fw-bold">${statusHtml}</td>
+                    <td class="text-end">
+                        <button class="action-icon-btn btn-ban" onclick="toggleBan(${user.id}, '${user.statut}')" title="${user.statut === 'actif' ? 'Suspendre' : 'Réactiver'}" ${isSuperAdmin ? 'disabled' : ''}>
+                            <i class="fa-solid ${user.statut === 'actif' ? 'fa-ban' : 'fa-check'}"></i>
+                        </button>
+                        <button class="action-icon-btn text-danger" onclick="deleteUser(${user.id})" title="Supprimer" ${isSuperAdmin ? 'disabled' : ''}>
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    // --- ACTIONS SUR LA BASE DE DONNÉES ---
+    
+    // 1. Bannir / Réactiver
+    async function toggleBan(id, currentStatus) {
+        const newStatus = currentStatus === 'actif' ? 'banni' : 'actif';
+        const actionText = newStatus === 'banni' ? 'suspendre' : 'réactiver';
+        
+        if(confirm(`Voulez-vous vraiment ${actionText} cet utilisateur ?`)) {
+            try {
+                const res = await fetch(`/api/admin/utilisateurs/${id}/statut`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nouveauStatut: newStatus })
+                });
+                const data = await res.json();
+                if(data.success) {
+                    loadUsers(); // Recharge la vue depuis la base
+                } else {
+                    alert("Erreur lors de la modification.");
+                }
+            } catch (err) {
+                alert("Erreur serveur.");
+            }
         }
+    }
 
-        // --- ACTIONS SIMULÉES ---
-        window.toggleBan = function(id) {
-            const user = window.usersData.find(u => u.id === id);
-            if(user) {
-                user.statut = user.statut === 'actif' ? 'banni' : 'actif';
-                renderUsersTable(window.usersData); // Re-render table
+    // 2. Supprimer
+    async function deleteUser(id) {
+        if(confirm("Action irréversible ! Voulez-vous supprimer définitivement ce compte de la base de données ?")) {
+            try {
+                const res = await fetch(`/api/admin/utilisateurs/${id}`, {
+                    method: 'DELETE'
+                });
+                const data = await res.json();
+                if(data.success) {
+                    loadUsers(); // Met à jour les KPI et le tableau
+                } else {
+                    alert("Erreur lors de la suppression.");
+                }
+            } catch (err) {
+                alert("Erreur serveur.");
             }
-        };
-
-        window.deleteUser = function(id) {
-            if(confirm("Êtes-vous sûr de vouloir supprimer définitivement ce compte ?")) {
-                window.usersData = window.usersData.filter(u => u.id !== id);
-                renderUsersTable(window.usersData);
-                updateKPIs(window.usersData);
-            }
-        };
-    </script>
+        }
+    }
+</script>
 </body>
 </html>
