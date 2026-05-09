@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comment ça marche - Tire Recycle S.A.S</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- VARIABLES DE COULEURS --- */
+        :root {
+            --off-white: #FAF9F6;
+            --pure-white: #FFFFFF;
+            --text-main: #2C3E50;
+            --emerald-main: #0e6b4c; 
+            --emerald-dark: #084c35; 
+            --grey-btn: #7f8c8d;     
+            --grey-btn-hover: #5f6a6b;
+        }
+
+        body {
+            background-color: var(--off-white);
+            color: var(--text-main);
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .font-serif { font-family: "Playfair Display", serif; }
+
+        /* --- NAVIGATION --- */
+        .navbar-custom {
+            background-color: var(--emerald-main); 
+            background-image: linear-gradient(180deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 30%, rgba(0,0,0,0.1) 100%);
+            backdrop-filter: blur(12px); 
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease-in-out;
+            padding: 10px 0;
+        }
+        .navbar-brand {
+            display: flex; align-items: center; font-weight: 900; color: #ffffff !important;
+            letter-spacing: 1px; font-family: "Playfair Display", serif; font-size: 1.5rem;
+        }
+        .navbar-logo {
+            height: 50px; width: auto; margin-right: 12px; border-radius: 50%;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2); transition: transform 0.3s ease;
+        }
+        .navbar-brand:hover .navbar-logo { transform: scale(1.05); }
+
+        .nav-link {
+            font-weight: 600; color: rgba(255,255,255,0.85) !important;
+            transition: color 0.3s ease; position: relative; padding-bottom: 5px; margin: 0 10px;
+            text-transform: uppercase; letter-spacing: 1px; font-size: 0.85rem;
+        }
+        .nav-link::after {
+            content: ''; position: absolute; width: 0; height: 2px; bottom: 0; left: 50%;
+            background-color: #ffffff; transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); transform: translateX(-50%);
+        }
+        .nav-link:hover, .nav-link.active { color: #ffffff !important; }
+        .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+
+        /* --- BOUTONS --- */
+        .btn-grey {
+            background-color: var(--grey-btn); 
+            background-image: linear-gradient(180deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 35%, rgba(0,0,0,0.1) 100%);
+            color: #ffffff; font-weight: 700; border: 1px solid #6b7778; border-radius: 50px; padding: 10px 25px;
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.4), 0 4px 10px rgba(0,0,0,0.1);
+            text-transform: uppercase; letter-spacing: 1px; font-size: 0.85rem;
+            position: relative; overflow: hidden; transition: all 0.3s ease; white-space: nowrap;
+        }
+        .btn-grey::after {
+            content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);
+            transform: skewX(-25deg); transition: all 0.6s ease;
+        }
+        .btn-grey:hover {
+            transform: translateY(-2px); background-color: var(--grey-btn-hover);
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.5), 0 6px 15px rgba(0,0,0,0.2); color: #ffffff;
+        }
+        .btn-grey:hover::after { left: 150%; }
+
+        .btn-emerald {
+            background-color: var(--emerald-main); color: #ffffff; font-weight: 700; border: none; border-radius: 50px; padding: 12px 30px;
+            box-shadow: 0 4px 15px rgba(14, 107, 76, 0.3); text-transform: uppercase; letter-spacing: 1px; transition: all 0.3s ease; white-space: nowrap;
+        }
+        .btn-emerald:hover {
+            background-color: var(--emerald-dark); transform: translateY(-2px); color: #ffffff; box-shadow: 0 6px 20px rgba(14, 107, 76, 0.5);
+        }
+
+        /* --- HERO ÉDITORIAL AVEC IMAGE ET FILTRE SOMBRE --- */
+        .hero-process {
+            position: relative;
+            /* Padding dynamique : réduit sur petits écrans */
+            padding: clamp(120px, 15vw, 220px) 0 clamp(80px, 10vw, 150px) 0; 
+            text-align: center; 
+            color: white; 
+            background: url('hand-mechanic-holding-tyres.jpg') center/cover no-repeat;
+        }
+        .hero-process::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.85));
+            z-index: 1;
+        }
+        .hero-process .container { position: relative; z-index: 2; }
+        .hero-title { 
+            /* Clamp permet un redimensionnement fluide entre 2.5rem (mobile) et 4.5rem (PC) */
+            font-size: clamp(2.5rem, 5vw, 4.5rem); 
+            font-weight: 900; 
+            color: #ffffff;
+            margin-bottom: 20px; 
+            letter-spacing: -1px;
+            text-shadow: 2px 2px 15px rgba(0,0,0,0.6);
+        }
+        .hero-lead {
+            font-size: clamp(1.1rem, 2vw, 1.5rem);
+        }
+
+        /* --- ÉDITORIAL ALTERNÉ --- */
+        .step-section {
+            padding: clamp(60px, 8vw, 120px) 0; /* Padding fluide */
+            position: relative;
+        }
+        .bg-white-pure { background-color: var(--pure-white); }
+        .bg-off-white { background-color: var(--off-white); }
+
+        .step-content-wrapper {
+            position: relative;
+            padding: 20px 0;
+            z-index: 2;
+        }
+        
+        .step-big-number {
+            position: absolute;
+            /* Position et taille adaptatives pour ne pas dépasser de l'écran */
+            top: clamp(-30px, -5vw, -60px);
+            left: clamp(0px, -2vw, -20px);
+            font-size: clamp(7rem, 15vw, 14rem);
+            font-family: "Playfair Display", serif;
+            font-weight: 900;
+            color: rgba(14, 107, 76, 0.192); 
+            z-index: -1;
+            line-height: 1;
+            user-select: none;
+        }
+
+        .step-title {
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            font-weight: 900;
+            color: #1a1a1a;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+        
+        .step-text {
+            font-size: 1.1rem;
+            color: #5a6a7a;
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+
+        .step-image-wrapper {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+            width: 100%;
+            height: clamp(250px, 40vh, 450px); /* Hauteur fluide pour les images */
+            margin-top: 20px; /* Marge pour le mobile quand ça s'empile */
+        }
+        /* Suppression de la marge haute sur ordinateur */
+        @media (min-width: 992px) {
+            .step-image-wrapper { margin-top: 0; }
+        }
+        
+        .step-image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0; left: 0;
+            transition: transform 0.7s ease;
+        }
+        .step-image-wrapper:hover img { transform: scale(1.05); }
+
+        .step-badge {
+            display: inline-flex;
+            align-items: center;
+            background-color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            font-weight: 700;
+            color: var(--emerald-main);
+            font-size: 0.9rem;
+            border: 1px solid rgba(14, 107, 76, 0.1);
+            margin-bottom: 10px;
+        }
+        .step-badge i { margin-right: 8px; font-size: 1.1rem; }
+
+        /* --- SOUS LE CAPOT --- */
+        .tech-section { padding: clamp(60px, 8vw, 120px) 0; background-color: var(--emerald-main); color: white; }
+        .tech-card { 
+            padding: 30px; text-align: center; border-radius: 20px; 
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); 
+            transition: all 0.3s ease; height: 100%; 
+        }
+        .tech-card:hover { background: rgba(255,255,255,0.1); transform: translateY(-5px); }
+        .tech-icon { font-size: 2.5rem; color: var(--champagne, #e6d2a8); margin-bottom: 20px; }
+
+        /* --- CTA FINAL --- */
+        .cta-section { padding: clamp(80px, 10vw, 120px) 0; text-align: center; background-color: var(--pure-white); }
+        .cta-title { font-size: clamp(2.2rem, 5vw, 3.5rem); margin-bottom: 20px; color: #1a1a1a; }
+
+        /* --- FOOTER --- */
+        .footer-custom {
+            background: linear-gradient(135deg, var(--emerald-main) 0%, var(--emerald-dark) 100%);
+            color: white; padding: 50px 0 20px;
+        }
+        .footer-custom a { color: rgba(255,255,255,0.8); text-decoration: none; transition: 0.2s; }
+        .footer-custom a:hover { color: var(--grey-btn); }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-custom fixed-top navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <img src="PHOTO-2026-04-28-10-43-09.jpg" alt="Tire Recycle SAS Logo" class="navbar-logo">
+                <span class="d-none d-sm-inline">Tire Recycle</span> <!-- Cache le texte sur très petits écrans si besoin -->
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end text-center text-lg-start" id="navbarNav">
+                <ul class="navbar-nav align-items-center mt-3 mt-lg-0">
+                    <li class="nav-item mb-2 mb-lg-0"><a class="nav-link active" href="#">Fonctionnement</a></li>
+                    <li class="nav-item mb-2 mb-lg-0"><a class="nav-link" href="#">Traçabilité & IA</a></li>
+                    <li class="nav-item mb-3 mb-lg-0"><a class="nav-link" href="marketplace.html">Marketplace</a></li>
+                    <li class="nav-item ms-lg-4">
+                        <a class="btn btn-grey btn-sm px-4" href="#contact">Contact</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO ÉDITORIAL AVEC IMAGE ET FILTRE -->
+    <header class="hero-process">
+        <div class="container px-4">
+            <h1 class="font-serif hero-title">L'art de la transformation.</h1>
+            <p class="hero-lead text-light opacity-75 mx-auto" style="max-width: 800px;">
+                Oubliez les processus industriels opaques. Nous avons repensé le recyclage du pneumatique autour de la transparence absolue, pilotée par l'intelligence artificielle.
+            </p>
+        </div>
+    </header>
+
+    <!-- ÉTAPE 01 : Texte 1er sur mobile, Image à Droite sur PC -->
+    <section class="step-section bg-white-pure">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-5 pe-lg-5 order-1">
+                    <div class="step-content-wrapper">
+                        <div class="step-big-number">01</div>
+                        <h2 class="font-serif step-title">L'IA au bout<br class="d-none d-lg-block">des doigts</h2>
+                        <p class="step-text">Tout commence par un simple signalement. Photographiez vos pneus via notre plateforme. Notre réseau de neurones convolutif (CNN) analyse instantanément la bande de roulement, identifie le type de gomme et génère un passeport numérique unique (QR Code) pour chaque unité.</p>
+                        <div class="step-badge">
+                            <i class="fa-solid fa-microchip"></i> Analyse instantanée en 1.2s
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7 order-2 mt-4 mt-lg-0">
+                    <div class="step-image-wrapper">
+                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Analyse IA sur Smartphone">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ÉTAPE 02 : Texte 1er sur mobile, Image à Gauche sur PC -->
+    <section class="step-section bg-off-white">
+        <div class="container">
+            <div class="row align-items-center">
+                <!-- Ordre d'affichage : Texte toujours en premier sur mobile (order-1), puis image (order-2) -->
+                <!-- Sur PC : Image à gauche (order-lg-1), Texte à droite (order-lg-2) -->
+                <div class="col-lg-5 ps-lg-5 order-1 order-lg-2">
+                    <div class="step-content-wrapper">
+                        <div class="step-big-number">02</div>
+                        <h2 class="font-serif step-title">La Logistique<br class="d-none d-lg-block">Géospatiale</h2>
+                        <p class="step-text">Finies les tournées de collecte à vide. Notre algorithme PostGIS cartographie les demandes et crée des "clusters" intelligents. Les camions de nos partenaires reçoivent le trajet le plus optimisé, réduisant drastiquement les émissions de CO2 liées au transport.</p>
+                        <div class="step-badge">
+                            <i class="fa-solid fa-route"></i> Empreinte carbone réduite de 40%
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7 order-2 order-lg-1 mt-4 mt-lg-0">
+                    <div class="step-image-wrapper">
+                        <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Carte Géospatiale Logistique">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ÉTAPE 03 : Texte 1er sur mobile, Image à Droite sur PC -->
+    <section class="step-section bg-white-pure">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-5 pe-lg-5 order-1">
+                    <div class="step-content-wrapper">
+                        <div class="step-big-number">03</div>
+                        <h2 class="font-serif step-title">Le Traitement<br class="d-none d-lg-block">Industriel</h2>
+                        <p class="step-text">À l'arrivée au centre, le passeport numérique de votre pneu est scanné. Il entre dans un processus de broyage mécanique de haute précision qui sépare parfaitement la gomme pure, l'armature en acier et les fibres textiles. Vous suivez tout cela en temps réel.</p>
+                        <div class="step-badge">
+                            <i class="fa-solid fa-gear"></i> Séparation des matériaux à 99%
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7 order-2 mt-4 mt-lg-0">
+                    <div class="step-image-wrapper">
+                        <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Usine de recyclage haute technologie">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ÉTAPE 04 : Texte 1er sur mobile, Image à Gauche sur PC -->
+    <section class="step-section bg-off-white">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-5 ps-lg-5 order-1 order-lg-2">
+                    <div class="step-content-wrapper">
+                        <div class="step-big-number">04</div>
+                        <h2 class="font-serif step-title">La Seconde<br class="d-none d-lg-block">Vie</h2>
+                        <p class="step-text">Le déchet encombrant est redevenu une ressource premium. Les granulats de caoutchouc pur sont réinjectés dans le BTP, ou transformés par nos artisans locaux en objets de design exclusifs que vous pouvez retrouver sur notre Marketplace.</p>
+                        <div class="step-badge">
+                            <i class="fa-solid fa-rotate"></i> 0% de déchets ultimes
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7 order-2 order-lg-1 mt-4 mt-lg-0">
+                    <div class="step-image-wrapper">
+                        <img src="https://images.unsplash.com/photo-1605557202138-1614e82006e8?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Matériau recyclé premium">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SOUS LE CAPOT (Transparence & Tech en Vert Émeraude) -->
+    <section class="tech-section">
+        <div class="container">
+            <h2 class="font-serif fw-bold text-center mb-5 pb-lg-3" style="font-size: clamp(2rem, 5vw, 3rem);">L'exigence technologique</h2>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="tech-card">
+                        <i class="fa-solid fa-shield-halved tech-icon"></i>
+                        <h4 class="fw-bold mb-3 font-serif">Blockchain Privée</h4>
+                        <p class="text-white-50 mb-0">L'historique de chaque pneu est immuable. De sa collecte à sa transformation finale, la donnée est sécurisée et infalsifiable.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="tech-card">
+                        <i class="fa-solid fa-brain tech-icon"></i>
+                        <h4 class="fw-bold mb-3 font-serif">Machine Learning</h4>
+                        <p class="text-white-50 mb-0">Notre modèle de vision par ordinateur apprend en continu pour devenir chaque jour plus précis dans le tri des matériaux.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="tech-card">
+                        <i class="fa-solid fa-leaf tech-icon"></i>
+                        <h4 class="fw-bold mb-3 font-serif">API Carbone</h4>
+                        <p class="text-white-50 mb-0">Nous calculons en temps réel le volume exact de CO2 évité, certifié par des normes européennes indépendantes.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA FINAL -->
+    <section class="cta-section">
+        <div class="container px-3">
+            <h2 class="font-serif fw-bold cta-title">Le cycle n'attend que vous.</h2>
+            <p class="text-muted fs-5 mb-5 mx-auto" style="max-width: 600px;">Professionnels ou particuliers, intégrez la boucle de l'économie circulaire de Tire Recycle S.A.S.</p>
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a href="#" class="btn btn-grey">Organiser une collecte</a>
+                <a href="marketplace.html" class="btn btn-emerald">Explorer la Marketplace</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer-custom">
+        <div class="container">
+            <div class="row text-center text-md-start">
+                <div class="col-md-4 mb-4 pe-lg-5">
+                    <h5 class="fw-bold text-white mb-4 fs-4 font-serif d-flex align-items-center justify-content-center justify-content-md-start">
+                        <img src="PHOTO-2026-04-28-10-43-09.jpg" alt="Logo" style="height: 30px; border-radius: 50%; margin-right: 10px;"> Tire Recycle
+                    </h5>
+                    <p class="text-white-50 lh-lg">L'écosystème numérique qui transforme un déchet encombrant en une ressource précieuse, avec transparence et intelligence.</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold text-white mb-4 fs-5 font-serif">Liens Rapides</h5>
+                    <ul class="list-unstyled lh-lg">
+                       <li><a href="collecte.html"><i class="fa-solid fa-angle-right me-2 small"></i>Demander une collecte</a></li>
+                        <li><a href="marketplace.html"><i class="fa-solid fa-angle-right me-2 small"></i>Marketplace du recyclé</a></li>
+                        <li><a href="carte.html"><i class="fa-solid fa-angle-right me-2 small"></i>Carte de collecte</a></li>
+                        <li><a href="contact.html"><i class="fa-solid fa-angle-right me-2 small"></i>Nous contacter</a></li>
+                    </ul>
+                </div>              
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold text-white mb-4 fs-5 font-serif">Newsletter</h5>
+                    <p class="text-white-50 mb-3">Restez informé de notre impact écologique.</p>
+                    <div class="input-group justify-content-center justify-content-md-start">
+                        <input type="email" class="form-control bg-light border-0 py-2" placeholder="Votre email" aria-label="Email" style="max-width: 250px;">
+                        <button class="btn btn-grey rounded-end" type="button" style="border-radius: 0 5px 5px 0;">S'inscrire</button>
+                    </div>
+                </div>
+            </div>
+            <hr class="border-light opacity-10 mt-4 mb-4">
+            <div class="text-center text-white-50">
+                <small>&copy; 2026 Tire Recycle S.A.S. Tous droits réservés.</small>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

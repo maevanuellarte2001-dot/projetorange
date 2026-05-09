@@ -1,0 +1,864 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion Marketplace - Tire Recycle Admin</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:wght@700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- VARIABLES DE COULEURS --- */
+        :root {
+            --bg-body: #f4f7f6;      
+            --card-bg: #ffffff;
+            --text-main: #2C3E50;
+            --text-muted: #8392a5;
+            --sidebar-bg: #052e20;   
+            --emerald-main: #0e6b4c; 
+            --emerald-dark: #084c35;
+            --emerald-light: #e6f3ef;
+            --accent-orange: #f39c12; 
+            --accent-blue: #3498db;   
+            --accent-red: #e74c3c;    
+            --border-color: #e2e8f0;
+            --off-white: #FAF9F6;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .font-serif { font-family: "Playfair Display", serif; }
+        .font-mono { font-family: "JetBrains Mono", monospace; }
+
+        /* --- LAYOUT GLOBAL & SIDEBAR --- */
+        .admin-wrapper { display: flex; width: 100%; height: 100vh; }
+
+        .sidebar {
+            width: 280px; background: linear-gradient(180deg, var(--sidebar-bg) 0%, #031a12 100%);
+            color: white; display: flex; flex-direction: column; position: fixed; height: 100vh;
+            z-index: 1050; transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar-header { padding: 25px 20px; display: flex; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .sidebar-logo { width: 40px; height: 40px; border-radius: 50%; margin-right: 15px; box-shadow: 0 0 10px rgba(255,255,255,0.2); }
+        .sidebar-brand { font-family: "Playfair Display", serif; font-size: 1.2rem; font-weight: 800; color: white; letter-spacing: 1px; }
+        .sidebar-badge { font-size: 0.6rem; background: rgba(255,255,255,0.2); padding: 2px 6px; border-radius: 4px; margin-left: 5px; vertical-align: top;}
+
+        .sidebar-nav { list-style: none; padding: 20px 0; margin: 0; flex-grow: 1; overflow-y: auto; }
+        .sidebar-nav li { padding: 5px 20px; }
+        .sidebar-link {
+            display: flex; align-items: center; color: rgba(255,255,255,0.6); text-decoration: none; padding: 12px 15px; 
+            border-radius: 10px; font-weight: 500; font-size: 0.95rem; transition: all 0.3s;
+        }
+        .sidebar-link i { width: 24px; font-size: 1.1rem; margin-right: 10px; }
+        .sidebar-link:hover { color: white; background: rgba(255,255,255,0.05); transform: translateX(5px); }
+        .sidebar-link.active { color: white; background: var(--emerald-main); box-shadow: 0 4px 10px rgba(14, 107, 76, 0.4); }
+
+        .sidebar-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.5); z-index: 1040; opacity: 0; transition: opacity 0.3s;
+        }
+
+        /* --- MAIN CONTENT & TOPBAR --- */
+        .main-content { 
+            flex-grow: 1; 
+            margin-left: 280px; 
+            width: calc(100% - 280px);
+            display: flex; 
+            flex-direction: column; 
+            min-height: 100vh; 
+            transition: margin-left 0.3s, width 0.3s; 
+        }
+
+        .topbar {
+            background: var(--card-bg); height: 80px; padding: 0 40px; display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 99;
+        }
+        
+        .topbar-left { display: flex; align-items: center; gap: 20px; width: 100%; max-width: 400px; }
+        .mobile-toggle { display: none; font-size: 1.5rem; color: var(--text-main); cursor: pointer; background: none; border: none; padding: 0; }
+        
+        .search-box {
+            background: var(--bg-body); border-radius: 50px; padding: 10px 20px; display: flex; align-items: center; width: 100%; border: 1px solid transparent; transition: 0.3s;
+        }
+        .search-box:focus-within { border-color: var(--emerald-main); background: white; box-shadow: 0 0 0 3px var(--emerald-light); }
+        .search-box input { border: none; background: transparent; outline: none; margin-left: 10px; width: 100%; font-size: 0.9rem; }
+        
+        .topbar-right { display: flex; align-items: center; gap: 20px; }
+        .icon-btn { background: none; border: none; font-size: 1.2rem; color: var(--text-muted); position: relative; cursor: pointer; transition: 0.3s; padding: 0; }
+        .icon-btn:hover { color: var(--emerald-main); }
+        .topbar-profile { display: flex; align-items: center; gap: 12px; cursor: pointer; padding-left: 15px; border-left: 1px solid var(--border-color); }
+        .topbar-profile img { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--emerald-main); }
+        .topbar-profile .profile-name { font-weight: 700; font-size: 0.9rem; display: none; }
+        @media (min-width: 768px) { .topbar-profile .profile-name { display: block; } }
+
+        /* --- DASHBOARD CONTENT --- */
+        .dashboard-body { padding: 30px 40px; }
+        
+        .page-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 30px; flex-wrap: wrap; gap: 15px;}
+        .page-title { font-size: clamp(1.8rem, 4vw, 2.2rem); font-weight: 800; color: #1a1a1a; margin: 0; }
+
+        .btn-emerald {
+            background-color: var(--emerald-main); color: white; border: none; border-radius: 50px;
+            padding: 10px 25px; font-size: 0.9rem; font-weight: 700; transition: 0.3s; display: inline-flex; align-items: center; justify-content: center;
+        }
+        .btn-emerald:hover { background-color: var(--emerald-dark); color: white; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(14,107,76,0.3);}
+
+        /* Cartes KPI */
+        .kpi-card {
+            background: var(--card-bg); border-radius: 20px; padding: 25px; border: 1px solid var(--border-color);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.02); display: flex; align-items: center; justify-content: space-between;
+            transition: transform 0.3s ease; height: 100%;
+        }
+        .kpi-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.06); }
+        .kpi-info h6 { color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-bottom: 10px; }
+        .kpi-value { font-size: 2rem; font-weight: 800; color: #1a1a1a; margin: 0; font-family: "JetBrains Mono", monospace;}
+        .kpi-icon-wrapper { width: 60px; height: 60px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0;}
+        
+        .bg-emerald-light { background: rgba(14, 107, 76, 0.1); color: var(--emerald-main); }
+        .bg-orange-light { background: rgba(243, 156, 18, 0.1); color: var(--accent-orange); }
+        .bg-red-light { background: rgba(231, 76, 60, 0.1); color: var(--accent-red); }
+
+        /* Widgets (Tables) */
+        .widget-card {
+            background: var(--card-bg); border-radius: 20px; border: 1px solid var(--border-color);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.02); padding: 30px; margin-bottom: 30px;
+        }
+        .widget-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;}
+        .widget-title { font-size: 1.2rem; font-weight: 800; margin: 0; font-family: "Playfair Display", serif;}
+
+        /* Table UI Premium */
+        .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%; }
+        .table-admin { width: 100%; border-collapse: separate; border-spacing: 0 8px; min-width: 800px; }
+        .table-admin th, .table-admin td { white-space: nowrap; } 
+        .table-admin th { color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; padding: 0 15px 10px 15px; border: none; }
+        .table-admin td { background: var(--bg-body); padding: 15px; vertical-align: middle; font-size: 0.95rem; font-weight: 500; border-top: 1px solid transparent; border-bottom: 1px solid transparent;}
+        .table-admin td:first-child { border-left: 1px solid transparent; border-radius: 12px 0 0 12px; }
+        .table-admin td:last-child { border-right: 1px solid transparent; border-radius: 0 12px 12px 0; }
+        .table-admin tr { transition: 0.2s; }
+        .table-admin tr:hover td { background: white; border-color: var(--emerald-main); box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+
+        /* Product Cell Elements */
+        .product-cell { display: flex; align-items: center; gap: 15px; }
+        .product-thumb { width: 45px; height: 45px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border-color); flex-shrink: 0; }
+        .product-name { margin: 0; font-weight: 700; color: #1a1a1a; font-size: 0.95rem; }
+        .product-cat { margin: 0; font-size: 0.75rem; color: var(--text-muted); }
+
+        /* Badges */
+        .badge-soft { padding: 6px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: 700; }
+        .badge-success { background: rgba(14, 107, 76, 0.1); color: var(--emerald-main); }
+        .badge-warning { background: rgba(243, 156, 18, 0.1); color: var(--accent-orange); }
+        .badge-danger { background: rgba(231, 76, 60, 0.1); color: var(--accent-red); }
+
+        /* Action Buttons */
+        .action-btn { background: white; border: 1px solid var(--border-color); width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); transition: 0.2s; cursor: pointer; }
+        .action-btn:hover { border-color: var(--emerald-main); color: var(--emerald-main); }
+        .action-btn.delete:hover { border-color: var(--accent-red); color: var(--accent-red); }
+
+        /* --- STYLES MODALES --- */
+        .custom-input {
+            background-color: var(--off-white); border: 1px solid var(--border-color);
+            border-radius: 12px; padding: 12px 20px; font-size: 0.95rem; width: 100%;
+            transition: all 0.3s ease; outline: none; margin-bottom: 20px;
+        }
+        .custom-input:focus { border-color: var(--emerald-main); box-shadow: 0 0 0 4px var(--emerald-light); background-color: white; }
+        
+        .upload-zone {
+            border: 2px dashed var(--border-color); border-radius: 15px; padding: 30px;
+            text-align: center; background-color: var(--off-white); cursor: pointer;
+            transition: 0.3s; margin-bottom: 20px;
+        }
+        .upload-zone:hover { border-color: var(--emerald-main); background-color: var(--emerald-light); }
+        .upload-zone i { font-size: 2.5rem; color: var(--text-muted); margin-bottom: 10px; }
+
+        .cat-list-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 15px; border: 1px solid var(--border-color); border-radius: 10px;
+            margin-bottom: 10px; transition: 0.2s;
+        }
+        .cat-list-item:hover { border-color: var(--emerald-main); background-color: var(--emerald-light); }
+
+        /* --- CORRECTIONS RESPONSIVE MOBILE --- */
+        @media (max-width: 991px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.active { transform: translateX(0); }
+            .sidebar-overlay.active { display: block; opacity: 1; }
+            .main-content { margin-left: 0; width: 100%; }
+            .topbar { padding: 0 20px; }
+            .topbar-right { gap: 10px; }
+            .mobile-toggle { display: block; }
+            .search-box { display: none; }
+            .dashboard-body { padding: 20px; }
+            .widget-card { padding: 20px; }
+            .page-header { flex-direction: column; align-items: flex-start; }
+            .page-header .btn-emerald { width: 100%; margin-top: 15px; }
+            .widget-header { flex-direction: column; align-items: flex-start; }
+            .widget-header .d-flex { width: 100%; margin-top: 15px; }
+            .widget-header select { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- OVERLAY POUR MOBILE -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="admin-wrapper">
+        
+        <!-- SIDEBAR GAUCHE -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="logo.png" alt="Logo" class="sidebar-logo" onerror="this.src='https://ui-avatars.com/api/?name=TR&background=0e6b4c&color=fff'">
+                <div class="sidebar-brand">Tire Recycle <span class="sidebar-badge">PRO</span></div>
+            </div>
+            
+            <ul class="sidebar-nav">
+                <li><p class="text-uppercase text-white-50 small fw-bold mb-2 mt-2 px-3" style="letter-spacing: 1px;">Vue d'ensemble</p></li>
+                <li><a href="admin-dashboard.html" class="sidebar-link"><i class="fa-solid fa-gauge-high"></i> Cockpit</a></li>
+                
+                <li><p class="text-uppercase text-white-50 small fw-bold mb-2 mt-4 px-3" style="letter-spacing: 1px;">Opérations</p></li>
+                <li><a href="#" class="sidebar-link"><i class="fa-solid fa-map-location-dot"></i> Logistique</a></li>
+                <li><a href="#" class="sidebar-link"><i class="fa-solid fa-microchip"></i> Modèle IA</a></li>
+                
+                <li><p class="text-uppercase text-white-50 small fw-bold mb-2 mt-4 px-3" style="letter-spacing: 1px;">Business</p></li>
+                <li><a href="#" class="sidebar-link active"><i class="fa-solid fa-store"></i> Marketplace</a></li>
+                <li><a href="#" class="sidebar-link"><i class="fa-solid fa-users"></i> Clients & Pro</a></li>
+                
+                <li><p class="text-uppercase text-white-50 small fw-bold mb-2 mt-4 px-3" style="letter-spacing: 1px;">Système</p></li>
+                <li><a href="#" class="sidebar-link"><i class="fa-solid fa-gear"></i> Paramètres</a></li>
+            </ul>
+        </aside>
+
+        <!-- ESPACE DE TRAVAIL CENTRAL -->
+        <main class="main-content">
+            
+            <!-- TOPBAR -->
+            <nav class="topbar">
+                <div class="topbar-left">
+                    <button class="mobile-toggle" id="mobileToggle"><i class="fa-solid fa-bars"></i></button>
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass text-muted"></i>
+                        <input type="text" placeholder="Rechercher une commande, un article...">
+                    </div>
+                </div>
+                
+                <div class="topbar-right">
+                    <button class="icon-btn d-md-none"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    <button class="icon-btn"><i class="fa-regular fa-bell"></i></button>
+                    <div class="topbar-profile">
+                        <img src="https://ui-avatars.com/api/?name=Eric+Tire&background=1abc9c&color=fff" alt="Admin">
+                        <span class="profile-name">Eric Lorryl SOBZE <i class="fa-solid fa-chevron-down ms-1 small text-muted"></i></span>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- CONTENU DU DASHBOARD -->
+            <div class="dashboard-body">
+                
+                <!-- HEADER PAGE -->
+                <div class="page-header">
+                    <div>
+                        <h2 class="page-title font-serif">Gestion Marketplace</h2>
+                        <p class="text-muted mt-1 mb-0">Pilotez votre catalogue de produits recyclés et suivez vos ventes.</p>
+                    </div>
+                    <!-- BOUTON DÉCLENCHEUR MODALE NOUVEAU PRODUIT -->
+                    <button class="btn-emerald" data-bs-toggle="modal" data-bs-target="#newProductModal">
+                        <i class="fa-solid fa-plus me-2"></i>Nouveau Produit
+                    </button>
+                </div>
+
+                <!-- LIGNE 1 : KPI CARDS -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-4">
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <h6>CA Mensuel</h6>
+                                <p class="kpi-value" id="statCA"> FCFA</p>
+                            </div>
+                            <div class="kpi-icon-wrapper bg-emerald-light"><i class="fa-solid fa-franc-sign"></i></div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="kpi-card">
+                            <div class="kpi-info" >
+                                <h6>Commandes à expédier</h6>
+                                <p class="kpi-value" id="statOrders" style="color: var(--accent-orange);"></p>
+                            </div>
+                            <div class="kpi-icon-wrapper bg-orange-light"><i class="fa-solid fa-box-open"></i></div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <h6>Alertes Stock</h6>
+                                <p class="kpi-value" id="statStock" style="color: var(--accent-red);"></p>
+                            </div>
+                            <div class="kpi-icon-wrapper bg-red-light"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LIGNE 2 : INVENTAIRE CATALOGUE -->
+                <div class="widget-card">
+                    <div class="widget-header">
+                        <h3 class="widget-title">Inventaire Produits</h3>
+                        <div class="d-flex gap-2">
+                            <select id="filterCategory" class="form-select form-select-sm custom-input m-0" style="border-radius: 50px; padding: 8px 15px;">
+                                <option selected>Toutes les catégories</option>
+                                <option value="1">Matières Premières</option>
+                                <option value="2">Aménagement</option>
+                                <option value="3">Design</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table-admin">
+                            <thead>
+                                <tr>
+                                    <th>Produit</th>
+                                    <th>Stock</th>
+                                    <th>Prix Unitaire</th>
+                                    <th>Impact CO2</th>
+                                    <th>Statut</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productListContainer">
+                                                                  
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- LIGNE 3 : DERNIÈRES COMMANDES -->
+                <div class="widget-card">
+                    <div class="widget-header">
+                        <h3 class="widget-title">Dernières Commandes Clients</h3>
+                        <a href="#" class="text-decoration-none small fw-bold" id="viewFullHistory" style="color: var(--emerald-main);">Voir l'historique complet</a>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table-admin">
+                            <thead>
+                                <tr>
+                                    <th>Commande</th>
+                                    <th>Client</th>
+                                    <th>Date</th>
+                                    <th>Montant</th>
+                                    <th>Impact CO2 </th>
+                                    <th>Statut</th>
+                                    <th class="text-end">Facture</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orderListContainer">
+                               
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODALE 1 : NOUVEAU PRODUIT                 -->
+    <!-- ========================================== -->
+    <div class="modal fade" id="newProductModal" tabindex="-1" aria-labelledby="newProductModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+                <div class="modal-header border-0 text-white" style="background: linear-gradient(135deg, var(--emerald-main), var(--emerald-dark)); padding: 25px 30px;">
+                    <h5 class="modal-title font-serif fw-bold fs-4" id="newProductModalLabel">Ajouter un produit</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                
+                <div class="modal-body p-4 p-md-5 bg-white">
+                    <form id="productForm">
+                        <div class="upload-zone" onclick="document.getElementById('productImage').click()">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <h6 class="fw-bold mb-1">Image du produit</h6>
+                            <p class="text-muted small m-0">Cliquez pour parcourir ou glissez l'image ici.</p>
+                            <input type="file" id="productImage" class="d-none" accept="image/*">
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <label class="fw-bold mb-2 small text-uppercase text-muted">Nom du produit</label>
+                                <input type="text" id="nomInput" class="custom-input" placeholder="Ex: Dalles Amortissantes..." required>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <label class="fw-bold mb-2 small text-uppercase text-muted">Description</label>
+                                <textarea id="descInput" class="custom-input" rows="3" placeholder="Décrivez les avantages et caractéristiques..." style="resize: none;" required></textarea>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label class="fw-bold mb-2 small text-uppercase text-muted">Prix TTC (€)</label>
+                                <input type="number" id="prixInput" class="custom-input font-mono" step="0.01" placeholder="0.00" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="fw-bold mb-2 small text-uppercase text-muted">Stock Initial</label>
+                                <input type="number" id="stockInput" class="custom-input font-mono" placeholder="0" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="fw-bold mb-2 small text-uppercase text-muted">Impact CO2 (kg)</label>
+                                <input type="number" id="impactInput" class="custom-input font-mono" placeholder="Ex: 50" required>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <label class="fw-bold mb-2 small text-uppercase text-muted">Catégorie</label>
+                                <div class="input-group mb-3">
+                                    <select id="catInput" class="form-select custom-input m-0" style="border-radius: 12px 0 0 12px; border-right: none;" required>
+                                        <option selected disabled value="">Sélectionner une catégorie...</option>
+                                        <option value="Matières Premières">Matières Premières</option>
+                                        <option value="Aménagement Extérieur">Aménagement Extérieur</option>
+                                        <option value="Construction & Isolation">Construction & Isolation</option>
+                                        <option value="Design & Accessoires">Design & Accessoires</option>
+                                    </select>
+                                    <button class="btn btn-emerald m-0" type="button" style="border-radius: 0 12px 12px 0; padding: 0 20px;" data-bs-toggle="modal" data-bs-target="#manageCategoriesModal" title="Gérer les catégories">
+                                        <i class="fa-solid fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-check form-switch mt-2 mb-4">
+                            <input class="form-check-input" type="checkbox" id="statusSwitch" checked>
+                            <label class="form-check-label text-muted fw-bold" for="statusSwitch">Publier immédiatement sur la Marketplace</label>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 border-top pt-4">
+                            <button type="button" class="btn-action-outline" data-bs-dismiss="modal" style="padding: 10px 25px;">Annuler</button>
+                            <button type="submit" class="btn-emerald" style="padding: 10px 30px;">Enregistrer le produit</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODALE 2 : GESTION DES CATÉGORIES          -->
+    <!-- ========================================== -->
+    <div class="modal fade" id="manageCategoriesModal" tabindex="-1" aria-labelledby="manageCategoriesModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+                <div class="modal-header border-0 text-white" style="background: linear-gradient(135deg, var(--text-main), #1a1a1a); padding: 20px 30px;">
+                    <h5 class="modal-title font-serif fw-bold fs-5" id="manageCategoriesModalLabel"><i class="fa-solid fa-tags me-2 text-muted"></i>Gérer les Catégories</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                
+                <div class="modal-body p-4 bg-white">
+                    
+                    <label class="fw-bold mb-2 small text-uppercase text-muted">Ajouter une nouvelle</label>
+                    <div class="input-group mb-4">
+                        <input type="text" id="newCatName" class="custom-input m-0" placeholder="Nom de la catégorie..." style="border-radius: 12px 0 0 12px; padding: 10px 15px;">
+                        <button class="btn btn-emerald m-0" id="addCatBtn" type="button" style="border-radius: 0 12px 12px 0; padding: 0 20px;">Ajouter</button>
+                    </div>
+
+                    <label id="catListContainer" class="fw-bold mb-2 small text-uppercase text-muted">Catégories Existantes</label>
+                    <div class="cat-list">
+                        
+                        <div class="cat-list-item">
+                            <span class="fw-bold text-dark">Matières Premières</span>
+                            <div>
+                                <button class="action-btn me-1" title="Modifier"><i class="fa-solid fa-pen" style="font-size: 0.8rem;"></i></button>
+                                <button class="action-btn delete" title="Supprimer"><i class="fa-solid fa-trash-can" style="font-size: 0.8rem;"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="cat-list-item">
+                            <span class="fw-bold text-dark">Aménagement Extérieur</span>
+                            <div>
+                                <button class="action-btn me-1"><i class="fa-solid fa-pen" style="font-size: 0.8rem;"></i></button>
+                                <button class="action-btn delete"><i class="fa-solid fa-trash-can" style="font-size: 0.8rem;"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-end mt-4 pt-3 border-top">
+                        <button type="button" class="btn btn-emerald px-4" data-bs-toggle="modal" data-bs-target="#newProductModal">Terminer</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  
+  
+  
+  <script>  
+    <!-- Script Sidebar & Requête AJAX -->
+   document.addEventListener('DOMContentLoaded', () => {
+    // ==========================================
+    // 1. UI & SIDEBAR MOBILE
+    // ==========================================
+    const mobileToggle = document.getElementById('mobileToggle');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+
+    function toggleSidebar() {
+        sidebar.classList.toggle('active');
+        overlay.classList.toggle('active');
+    }
+    if (mobileToggle) mobileToggle.addEventListener('click', toggleSidebar);
+    if (overlay) overlay.addEventListener('click', toggleSidebar);
+
+    // ==========================================
+    // 2. STATISTIQUES (KPI CARDS EN HAUT)
+    // ==========================================
+    async function loadStats() {
+        try {
+            const res = await fetch('/api/stats');
+            if (!res.ok) return;
+            const data = await res.json();
+            
+            if (data.success) {
+                const statCA = document.getElementById('statCA');
+                const statOrders = document.getElementById('statOrders');
+                const statStock = document.getElementById('statStock');
+                
+                if (statCA) statCA.innerText = `${parseFloat(data.caMensuel || 0).toLocaleString('fr-FR')} €`;
+                if (statOrders) statOrders.innerText = data.commandesAExpedier || 0;
+                if (statStock) statStock.innerText = data.alertesStock || 0;
+            }
+        } catch (e) { console.error("Erreur lors du chargement des statistiques :", e); }
+    }
+
+    // ==========================================
+    // 3. GESTION DES CATÉGORIES (Filtre + Modale)
+    // ==========================================
+    const catListContainer = document.getElementById('catListContainer');
+    const newCatNameInput = document.getElementById('newCatName');
+    const addCatBtn = document.getElementById('addCatBtn');
+    const catInputSelect = document.getElementById('catInput'); 
+    const filterCategory = document.getElementById('filterCategory'); // Le filtre au-dessus du tableau
+
+    async function loadCategories() {
+        try {
+            const res = await fetch('/api/categories');
+            const data = await res.json();
+            
+            if (data.success) {
+                if (catListContainer) catListContainer.innerHTML = '';
+                
+                let inputOptions = '<option selected disabled value="">Sélectionner une catégorie...</option>';
+                let filterOptions = '<option value="all" selected>Toutes les catégories</option>';
+
+                data.categories.forEach(cat => {
+                    inputOptions += `<option value="${cat.nom}">${cat.nom}</option>`;
+                    filterOptions += `<option value="${cat.nom}">${cat.nom}</option>`;
+                    
+                    if (catListContainer) {
+                        catListContainer.innerHTML += `
+                            <div class="cat-list-item">
+                                <span class="fw-bold text-dark">${cat.nom}</span>
+                                <div>
+                                    <button class="action-btn me-1" onclick="updateCategory(${cat.id}, '${cat.nom.replace(/'/g, "\\'")}')" title="Modifier"><i class="fa-solid fa-pen" style="font-size: 0.8rem;"></i></button>
+                                    <button class="action-btn delete" onclick="deleteCategory(${cat.id})" title="Supprimer"><i class="fa-solid fa-trash-can" style="font-size: 0.8rem;"></i></button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+
+                if (catInputSelect) catInputSelect.innerHTML = inputOptions;
+                if (filterCategory) filterCategory.innerHTML = filterOptions;
+            }
+        } catch (error) { console.error("Erreur chargement catégories:", error); }
+    }
+
+    if (addCatBtn) {
+        addCatBtn.addEventListener('click', async () => {
+            const nom = newCatNameInput.value.trim();
+            if(!nom) return alert("Veuillez entrer un nom.");
+            try {
+                const res = await fetch('/api/categories', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nom })
+                });
+                const data = await res.json();
+                if(data.success) {
+                    newCatNameInput.value = '';
+                    loadCategories(); 
+                } else alert(data.message);
+            } catch(e) { console.error(e); }
+        });
+    }
+
+    window.updateCategory = async function(id, ancienNom) {
+        const nouveauNom = prompt("Modifier le nom :", ancienNom);
+        if (nouveauNom && nouveauNom.trim() !== "" && nouveauNom !== ancienNom) {
+            try {
+                const res = await fetch(`/api/categories/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nom: nouveauNom })
+                });
+                const data = await res.json();
+                if(data.success) loadCategories(); else alert(data.message);
+            } catch(e) { console.error(e); }
+        }
+    };
+
+    window.deleteCategory = async function(id) {
+        if(confirm("Voulez-vous vraiment supprimer cette catégorie ?")) {
+            try {
+                const res = await fetch(`/api/categories/${id}`, { method: 'DELETE' });
+                const data = await res.json();
+                if(data.success) loadCategories(); else alert(data.message);
+            } catch(e) { console.error(e); }
+        }
+    };
+
+    // ==========================================
+    // 4. GESTION DES PRODUITS (Affichage & Filtre)
+    // ==========================================
+    const productListContainer = document.getElementById('productListContainer');
+    window.allProducts = []; // Stockage global pour le filtre
+
+    async function loadProducts() {
+        if (!productListContainer) return;
+        try {
+            const res = await fetch('/api/produits');
+            if (!res.ok) throw new Error(`Erreur HTTP: ${res.status}`);
+            const data = await res.json();
+            
+            if (data.success) {
+                window.allProducts = data.produits || [];
+                renderProducts(window.allProducts);
+            } else {
+                throw new Error(data.message);
+            }
+        } catch (error) {
+            productListContainer.innerHTML = `<tr><td colspan="6" class="text-center text-danger py-5">Erreur de chargement : ${error.message}</td></tr>`;
+        }
+    }
+
+    function renderProducts(produits) {
+        if (!productListContainer) return;
+        productListContainer.innerHTML = ''; 
+
+        if (produits.length === 0) {
+            productListContainer.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-5">Aucun produit disponible.</td></tr>';
+            return;
+        }
+
+        produits.forEach(prod => {
+            let stockBadge = `<span class="font-mono text-dark fw-bold">${prod.stock}</span>`;
+            let statutBadge = `<span class="badge-soft badge-success">En ligne</span>`;
+            
+            if (prod.stock <= 5 && prod.stock > 0) {
+                stockBadge = `<span class="font-mono text-warning fw-bold">${prod.stock}</span>`;
+                statutBadge = `<span class="badge-soft badge-warning">Stock Faible</span>`;
+            } else if (prod.stock <= 0) {
+                stockBadge = `<span class="font-mono text-danger fw-bold">0</span>`;
+                statutBadge = `<span class="badge-soft badge-danger">Rupture</span>`;
+            }
+
+            let imageSrc = (prod.imag && prod.imag.startsWith('http')) ? prod.imag : '/' + (prod.imag || 'uploads/default.png');
+
+            productListContainer.innerHTML += `
+                <tr>
+                    <td>
+                        <div class="product-cell">
+                            <img src="${imageSrc}" alt="${prod.nompro}" class="product-thumb" onerror="this.src='https://ui-avatars.com/api/?name=PR&background=0e6b4c&color=fff'">
+                            <div>
+                                <p class="product-name">${prod.nompro}</p>
+                                <p class="product-cat">${prod.categorie}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${stockBadge} <span class="text-muted small">unités</span></td>
+                    <td class="font-mono fw-bold">${parseFloat(prod.prix).toFixed(2)} €</td>
+                    <td><i class="fa-solid fa-leaf text-success me-1"></i> ${prod.impact} kg</td>
+                    <td>${statutBadge}</td>
+                    <td class="text-end">
+                        <button class="action-btn me-1" onclick="updateStock(${prod.idprod}, ${prod.stock})" title="Modifier Stock"><i class="fa-solid fa-boxes-stacked" style="font-size: 0.8rem;"></i></button>
+                        <button class="action-btn delete" onclick="deleteProduct(${prod.idprod})" title="Supprimer"><i class="fa-solid fa-trash-can" style="font-size: 0.8rem;"></i></button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    // Événement pour le filtre dynamique des catégories
+    if (filterCategory) {
+        filterCategory.addEventListener('change', (e) => {
+            const selectedCat = e.target.value;
+            if (selectedCat === 'all') {
+                renderProducts(window.allProducts);
+            } else {
+                const filtered = window.allProducts.filter(p => p.categorie === selectedCat);
+                renderProducts(filtered);
+            }
+        });
+    }
+
+    window.deleteProduct = async function(id) {
+        if(confirm("Attention, suppression irréversible. Êtes-vous sûr ?")) {
+            try {
+                const res = await fetch(`/api/produits/${id}`, { method: 'DELETE' });
+                const data = await res.json();
+                if(data.success) {
+                    loadProducts(); 
+                    loadStats(); // Met à jour les stats si besoin
+                } else alert("Erreur : " + data.message);
+            } catch(e) { console.error(e); }
+        }
+    };
+
+    window.updateStock = async function(id, currentStock) {
+        const newStock = prompt("Entrez la nouvelle quantité en stock :", currentStock);
+        if (newStock !== null && !isNaN(newStock) && newStock !== currentStock.toString()) {
+            try {
+                const res = await fetch(`/api/produits/${id}/stock`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ stock: parseInt(newStock) })
+                });
+                const data = await res.json();
+                if(data.success) {
+                    loadProducts(); 
+                    loadStats(); // Met à jour l'alerte stock en haut de page
+                } else alert(data.message);
+            } catch(e) { console.error(e); }
+        }
+    };
+
+    // ==========================================
+    // 5. AJOUTER UN PRODUIT (Formulaire)
+    // ==========================================
+    const productForm = document.getElementById('productForm');
+    if (productForm) {
+        productForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i> Enregistrement...';
+            submitBtn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('nom', document.getElementById('nomInput').value);
+            formData.append('description', document.getElementById('descInput').value);
+            formData.append('prix', document.getElementById('prixInput').value);
+            formData.append('stock', document.getElementById('stockInput').value);
+            formData.append('impact', document.getElementById('impactInput').value);
+            formData.append('categorie', document.getElementById('catInput').value);
+            formData.append('statut', document.getElementById('statusSwitch').checked);
+
+            const imageFile = document.getElementById('productImage').files[0];
+            if (imageFile) formData.append('image', imageFile);
+
+            try {
+                const response = await fetch('/adminmarketplace', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    alert("Succès : " + data.message);
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('newProductModal'));
+                    modal.hide();
+                    productForm.reset();
+                    
+                    // Rafraîchir les affichages
+                    loadProducts();
+                    loadStats(); 
+                } else alert("Erreur : " + data.message);
+            } catch (error) {
+                console.error("Erreur réseau :", error);
+                alert("Une erreur est survenue.");
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+    }
+
+    // ==========================================
+    // 6. GESTION DES COMMANDES (Téléchargement & Historique)
+    // ==========================================
+    const orderListContainer = document.getElementById('orderListContainer');
+    const viewFullHistoryBtn = document.getElementById('viewFullHistory');
+
+    async function loadOrders(showAll = false) {
+        if(!orderListContainer) return;
+        try {
+            const url = showAll ? '/api/commandes?all=true' : '/api/commandes';
+            const res = await fetch(url);
+            const data = await res.json();
+            
+            if (data.success && data.commandes && data.commandes.length > 0) {
+                orderListContainer.innerHTML = '';
+                data.commandes.forEach(cmd => {
+                    let badgeClass = cmd.statut === 'Expédiée' ? 'badge-success' : 'badge-warning';
+                    orderListContainer.innerHTML += `
+                        <tr>
+                            <td class="font-mono fw-bold">#ORD-${cmd.id}</td>
+                            <td>
+                                <div class="fw-bold text-dark">Client ID: ${cmd.utilisateur_id || 'Inconnu'}</div>
+                            </td>
+                            <td class="text-muted">${new Date(cmd.date_commande || Date.now()).toLocaleDateString('fr-FR')}</td>
+                            <td class="font-mono fw-bold">${parseFloat(cmd.montant || 0).toFixed(2)} €</td>
+                            <td><span class="badge-soft ${badgeClass}">${cmd.statut || 'En préparation'}</span></td>
+                            <td class="text-end">
+                                <a href="/api/commandes/${cmd.id}/download" target="_blank" class="action-btn" title="Télécharger le reçu">
+                                    <i class="fa-solid fa-download"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    `;
+                });
+            } else {
+                orderListContainer.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Aucune commande pour le moment.</td></tr>';
+            }
+        } catch (error) { console.error("Erreur chargement commandes:", error); }
+    }
+
+    if (viewFullHistoryBtn) {
+        viewFullHistoryBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            loadOrders(true); // Charge toutes les commandes
+            e.target.innerText = "Historique complet affiché";
+            e.target.style.pointerEvents = "none";
+            e.target.style.color = "var(--text-muted)";
+        });
+    }
+
+    // ==========================================
+    // INIT : CHARGEMENT INITIAL DE LA PAGE
+    // ==========================================
+    loadStats();
+    loadCategories();
+    loadProducts();
+    loadOrders(false); // Faux = ne charge que les 5 dernières
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratoire IA - Tire Recycle S.A.S</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- VARIABLES DE COULEURS --- */
+        :root {
+            --off-white: #FAF9F6;
+            --pure-white: #FFFFFF;
+            --text-main: #2C3E50;
+            --emerald-main: #0e6b4c; 
+            --emerald-dark: #084c35;
+            --cyber-green: #1abc9c; 
+            --dark-bg: #12181b;     
+            --grey-btn: #7f8c8d;     
+            --grey-btn-hover: #5f6a6b;
+        }
+
+        body {
+            background-color: var(--dark-bg); /* Fond sombre global pour le mode Laboratoire */
+            color: var(--off-white);
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .font-serif { font-family: "Playfair Display", serif; }
+        .font-mono { font-family: "JetBrains Mono", monospace; }
+
+        /* --- NAVIGATION --- */
+        .navbar-custom {
+            background-color: var(--emerald-main); 
+            background-image: linear-gradient(180deg, rgba(255,255,255,0.1) 0%, rgba(0,0,0,0.2) 100%);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px 0;
+        }
+        .navbar-brand {
+            display: flex; align-items: center; font-weight: 900; color: #ffffff !important;
+            letter-spacing: 1px; font-family: "Playfair Display", serif; font-size: 1.5rem;
+        }
+        .navbar-logo {
+            height: 50px; width: auto; margin-right: 12px; border-radius: 50%;
+        }
+
+        .nav-link {
+            font-weight: 600; color: rgba(255,255,255,0.7) !important;
+            margin: 0 10px; text-transform: uppercase; letter-spacing: 1px; font-size: 0.85rem;
+        }
+        .nav-link:hover, .nav-link.active { color: #ffffff !important; }
+
+        .btn-grey {
+            background-color: var(--grey-btn); color: #ffffff; font-weight: 700; 
+            border: 1px solid #6b7778; border-radius: 50px; padding: 8px 25px;
+            text-transform: uppercase; font-size: 0.85rem; transition: all 0.3s;
+        }
+        .btn-grey:hover { background-color: var(--grey-btn-hover); color: white; }
+
+        /* --- HEADER LABO --- */
+        .lab-header {
+            padding: 120px 0 40px 0;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            background: radial-gradient(circle at center, rgba(14, 107, 76, 0.2) 0%, transparent 70%);
+        }
+        .lab-title { font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; }
+
+        /* --- WORKSPACE : SCANNER & CHAT --- */
+        .workspace-section { padding: 40px 0 80px 0; }
+        
+        .panel {
+            background-color: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 30px;
+            height: 600px; /* Hauteur fixe pour le bureau */
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        .panel-title {
+            font-family: "JetBrains Mono", monospace;
+            color: var(--cyber-green);
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 15px;
+        }
+
+        /* --- ZONE SCANNER --- */
+        /* État 1 : Upload */
+        .upload-zone {
+            flex-grow: 1;
+            border: 2px dashed rgba(255,255,255,0.2);
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .upload-zone:hover { border-color: var(--emerald-main); background-color: rgba(14, 107, 76, 0.05); }
+        .upload-icon { font-size: 4rem; color: var(--grey-btn); margin-bottom: 15px; }
+
+        /* État 2 : Scanning / Résultat */
+        .scan-result-zone {
+            flex-grow: 1;
+            display: none; /* Masqué par défaut */
+            flex-direction: column;
+        }
+        .image-preview-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            border-radius: 10px;
+            overflow: hidden;
+            background-color: #000;
+        }
+        .image-preview-container img {
+            width: 100%; height: 100%; object-fit: cover; filter: grayscale(50%);
+        }
+        /* Scanner CSS Line */
+        .scan-line {
+            position: absolute; top: 0; left: 0; width: 100%; height: 3px;
+            background-color: var(--cyber-green);
+            box-shadow: 0 0 15px var(--cyber-green);
+            animation: scanAnim 2s linear infinite;
+        }
+        @keyframes scanAnim { 0% { top: 0; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+        
+        .analysis-data { margin-top: 20px; font-family: "JetBrains Mono", monospace; font-size: 0.9rem; }
+        .data-row { display: flex; justify-content: space-between; margin-bottom: 10px; border-bottom: 1px dotted rgba(255,255,255,0.1); padding-bottom: 5px;}
+        
+        /* --- ZONE CHATBOT --- */
+        .chat-messages {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-right: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        /* Masquer la scrollbar pour faire propre */
+        .chat-messages::-webkit-scrollbar { width: 6px; }
+        .chat-messages::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+
+        .message { max-width: 85%; padding: 12px 18px; border-radius: 15px; font-size: 0.95rem; line-height: 1.5; }
+        .msg-ai {
+            background-color: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+        .msg-user {
+            background-color: var(--emerald-dark);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+        
+        .chat-input-wrapper {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 50px;
+            padding: 5px 5px 5px 20px;
+        }
+        .chat-input-wrapper input {
+            background: transparent; border: none; color: white; width: 100%; outline: none;
+        }
+        .chat-input-wrapper input::placeholder { color: rgba(255,255,255,0.4); }
+        .btn-send {
+            background-color: var(--emerald-main); border: none; color: white;
+            width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            transition: 0.3s;
+        }
+        .btn-send:hover { background-color: var(--cyber-green); }
+
+        /* --- PASSEPORT INFO --- */
+        .info-section { background-color: var(--pure-white); color: var(--text-main); padding: 80px 0; }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-custom fixed-top navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <img src="PHOTO-2026-04-28-10-43-09.jpg" alt="Logo" class="navbar-logo">
+                <span class="d-none d-sm-inline">Tire Recycle</span>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end text-center text-lg-start" id="navbarNav">
+                <ul class="navbar-nav align-items-center mt-3 mt-lg-0">
+                    <li class="nav-item mb-2 mb-lg-0"><a class="nav-link" href="fonctionnement.html">Fonctionnement</a></li>
+                    <li class="nav-item mb-2 mb-lg-0"><a class="nav-link active" href="#">Traçabilité & IA</a></li>
+                    <li class="nav-item mb-3 mb-lg-0"><a class="nav-link" href="marketplace.html">Marketplace</a></li>
+                    <li class="nav-item ms-lg-4"><a class="btn btn-grey btn-sm px-4" href="#contact">Contact</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HEADER LABO -->
+    <header class="lab-header">
+        <div class="container">
+            <h1 class="font-serif lab-title text-white">Laboratoire d'Analyse IA</h1>
+            <p class="text-white-50">Testez notre réseau de neurones en temps réel.</p>
+        </div>
+    </header>
+
+    <!-- INTERACTIVE WORKSPACE -->
+    <section class="workspace-section">
+        <div class="container">
+            <div class="row g-4">
+                
+                <!-- PANNEAU GAUCHE : LE SCANNER -->
+                <div class="col-lg-6">
+                    <div class="panel">
+                        <div class="panel-title">
+                            <i class="fa-solid fa-camera-retro me-2"></i> Module de Vision par Ordinateur
+                        </div>
+                        
+                        <!-- Zone d'Upload (Visible par défaut) -->
+                        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+                            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                            <h5 class="fw-bold">Scannez un pneu</h5>
+                            <p class="text-muted small text-center px-4">Cliquez ici pour importer une image ou prenez une photo avec votre appareil.</p>
+                            <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                        </div>
+
+                        <!-- Zone de Résultat (Cachée par défaut) -->
+                        <div class="scan-result-zone" id="scanResultZone">
+                            <div class="image-preview-container" id="imagePreviewContainer">
+                                <img src="" id="uploadedImage" alt="Pneu scanné">
+                                <div class="scan-line" id="scanLine"></div>
+                                <!-- Bounding box générée dynamiquement en JS -->
+                                <div id="boundingBox" style="display: none; position: absolute; border: 2px solid var(--cyber-green); background: rgba(26, 188, 156, 0.2); z-index: 2; top: 20%; left: 30%; width: 40%; height: 50%;">
+                                    <span style="position: absolute; top: -25px; left: -2px; background: var(--cyber-green); color: black; font-weight: bold; font-size: 0.7rem; padding: 2px 8px;" class="font-mono">USURE DÉTECTÉE</span>
+                                </div>
+                            </div>
+                            
+                            <div class="analysis-data mt-3">
+                                <div class="data-row">
+                                    <span class="text-muted">Statut de l'Analyse</span>
+                                    <span id="analysisStatus" style="color: #f1c40f;">Analyse en cours...</span>
+                                </div>
+                                <div class="data-row">
+                                    <span class="text-muted">Type de gomme détecté</span>
+                                    <span id="rubberType">-</span>
+                                </div>
+                                <div class="data-row">
+                                    <span class="text-muted">Indice de recyclabilité</span>
+                                    <span id="recycleIndex">-</span>
+                                </div>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="mt-auto d-flex gap-2" id="actionButtons" style="display: none !important;">
+                                <button class="btn btn-emerald flex-grow-1 py-2 text-white" onclick="resetScanner()"><i class="fa-solid fa-rotate-right me-2"></i>Nouveau Scan</button>
+                                <button class="btn btn-outline-light flex-grow-1 py-2" id="generateBtn"><i class="fa-solid fa-qrcode me-2"></i>Générer Passeport</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANNEAU DROIT : L'ASSISTANT CHAT -->
+                <div class="col-lg-6">
+                    <div class="panel">
+                        <div class="panel-title">
+                            <i class="fa-solid fa-robot me-2"></i> Assistant IA Tire Recycle
+                        </div>
+                        
+                        <!-- Messages -->
+                        <div class="chat-messages" id="chatBox">
+                            <div class="message msg-ai">
+                                Bonjour Eric ! Je suis l'IA de Tire Recycle. Importez la photo d'un pneu sur le module de gauche pour que je l'analyse, ou posez-moi vos questions sur le recyclage.
+                            </div>
+                        </div>
+
+                        <!-- Input -->
+                        <div class="chat-input-wrapper">
+                            <input type="text" id="chatInput" placeholder="Écrivez votre message ici...">
+                            <button class="btn-send" id="sendBtn"><i class="fa-solid fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION INFO CLASSIQUE (Héritée du design premium) -->
+    <section class="info-section">
+        <div class="container text-center">
+            <h2 class="font-serif fw-bold mb-4">La garantie d'une donnée infalsifiable.</h2>
+            <p class="text-muted fs-5 mx-auto mb-5" style="max-width: 800px;">
+                Chaque analyse réalisée par notre intelligence artificielle est cryptée et enregistrée sur notre registre Blockchain privé. 
+                Une fois le passeport numérique généré, aucun acteur ne peut altérer l'historique de votre pneu.
+            </p>
+            <div class="row text-center mt-5">
+                <div class="col-md-4 mb-4"><i class="fa-solid fa-server fs-1 mb-3" style="color: var(--emerald-main)"></i><h5 class="fw-bold">Serveurs Verts</h5><p class="text-muted small">Hébergement éco-responsable.</p></div>
+                <div class="col-md-4 mb-4"><i class="fa-solid fa-user-lock fs-1 mb-3" style="color: var(--emerald-main)"></i><h5 class="fw-bold">RGPD Compliant</h5><p class="text-muted small">Vos données personnelles sont anonymisées.</p></div>
+                <div class="col-md-4 mb-4"><i class="fa-solid fa-network-wired fs-1 mb-3" style="color: var(--emerald-main)"></i><h5 class="fw-bold">API B2B</h5><p class="text-muted small">Connexion directe avec les industriels.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- JS POUR L'INTERACTIVITÉ DU LABORATOIRE -->
+<script>
+    // --- ÉLÉMENTS DU DOM ---
+    const fileInput = document.getElementById('fileInput');
+    const uploadZone = document.getElementById('uploadZone');
+    const scanResultZone = document.getElementById('scanResultZone');
+    const uploadedImage = document.getElementById('uploadedImage');
+    const scanLine = document.getElementById('scanLine');
+    const boundingBox = document.getElementById('boundingBox');
+    const actionButtons = document.getElementById('actionButtons');
+    
+    const analysisStatus = document.getElementById('analysisStatus');
+    const rubberType = document.getElementById('rubberType');
+    const recycleIndex = document.getElementById('recycleIndex');
+
+    const chatBox = document.getElementById('chatBox');
+    const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    // --- FONCTIONS SYSTÈME ---
+    function addMessage(text, sender) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message ${sender === 'user' ? 'msg-user' : 'msg-ai'}`;
+        msgDiv.innerHTML = text;
+        chatBox.appendChild(msgDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function resetScanner() {
+        scanResultZone.style.display = 'none';
+        uploadZone.style.display = 'flex';
+        fileInput.value = "";
+        boundingBox.style.display = 'none';
+    }
+
+    // --- 1. GESTION DU SCANNER (Lien avec server.js) ---
+    fileInput.addEventListener('change', async function(e) {
+        if (e.target.files && e.target.files[0]) {
+            const file = e.target.files[0];
+            
+            // Prévisualisation immédiate
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                uploadedImage.src = evt.target.result;
+                uploadZone.style.display = 'none';
+                scanResultZone.style.display = 'flex';
+                
+                // Reset de l'interface pour le nouveau scan
+                scanLine.style.display = 'block';
+                boundingBox.style.display = 'none';
+                actionButtons.style.setProperty('display', 'none', 'important');
+                analysisStatus.innerText = "Initialisation du scan...";
+                analysisStatus.style.color = "#f1c40f";
+                
+                addMessage("Image reçue. Analyse de la structure moléculaire en cours...", 'ai');
+            }
+            reader.readAsDataURL(file);
+
+            // Envoi au serveur pour la simulation
+            const formData = new FormData();
+            formData.append('image', file);
+
+            try {
+                const response = await fetch('/api/ai/scan', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    // On attend que l'animation de scan soit finie (géré par le délai du serveur)
+                    scanLine.style.display = 'none'; 
+                    boundingBox.style.display = 'block'; // Affiche le cadre de détection
+                    
+                    // Mise à jour avec les données simulées
+                    analysisStatus.innerText = data.label;
+                    analysisStatus.style.color = data.color;
+                    rubberType.innerText = data.rubberType;
+                    recycleIndex.innerText = data.recycleIndex;
+                    
+                    actionButtons.style.setProperty('display', 'flex', 'important');
+
+                    addMessage(`Analyse terminée. Score de confiance : <strong>${data.score}</strong>. Ce pneu est certifié pour le circuit de recyclage.`, 'ai');
+                }
+            } catch (error) {
+                scanLine.style.display = 'none';
+                analysisStatus.innerText = "Erreur de connexion";
+                addMessage("Désolé, le module IA est hors ligne. Vérifiez que votre serveur Node.js est lancé.", 'ai');
+            }
+        }
+    });
+
+    // --- 2. GESTION DU CHAT (Lien avec server.js) ---
+    async function handleChatSubmit() {
+        const text = chatInput.value.trim();
+        if(text === "") return;
+
+        addMessage(text, 'user');
+        chatInput.value = "";
+        
+        // Indicateur de frappe
+        const typingId = "typing-" + Date.now();
+        addMessage("<i class='fa-solid fa-ellipsis fa-fade'></i>", 'ai');
+        chatBox.lastChild.id = typingId;
+
+        try {
+            const response = await fetch('/api/ai/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: text })
+            });
+            const data = await response.json();
+            
+            document.getElementById(typingId).remove();
+
+            if (data.success) {
+                addMessage(data.reply, 'ai');
+            }
+        } catch (error) {
+            if(document.getElementById(typingId)) document.getElementById(typingId).remove();
+            addMessage("Le cerveau de l'IA ne répond pas...", 'ai');
+        }
+    }
+
+    sendBtn.addEventListener('click', handleChatSubmit);
+    chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleChatSubmit(); });
+
+    // Bouton de génération de passeport
+    document.getElementById('generateBtn').addEventListener('click', () => {
+        addMessage("<strong>Système :</strong> Inscription du certificat dans la Blockchain... ID: #TR-" + Math.random().toString(36).substr(2, 9).toUpperCase() + " généré avec succès.", 'ai');
+    });
+</script>
+</body>
+</html>

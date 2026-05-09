@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion - Tire Recycle S.A.S</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --off-white: #FAF9F6;
+            --text-main: #2C3E50;
+            --emerald-main: #0e6b4c; 
+            --emerald-dark: #084c35; 
+            --grey-btn: #7f8c8d;     
+        }
+
+        body {
+            background-color: var(--off-white);
+            color: var(--text-main);
+            font-family: 'Montserrat', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+
+        .font-serif { font-family: "Playfair Display", serif; }
+
+        /* Split Screen Design */
+        .login-left {
+            width: 45%;
+            background: linear-gradient(135deg, var(--emerald-dark) 0%, var(--emerald-main) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 60px;
+            color: white;
+            position: relative;
+        }
+        .login-left::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://images.unsplash.com/photo-1580273916550-e323be2ae537?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80') center/cover;
+            opacity: 0.2; mix-blend-mode: multiply; z-index: 1;
+        }
+        .login-left-content { position: relative; z-index: 2; }
+        
+        .login-right {
+            width: 55%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: white;
+            padding: 40px;
+        }
+
+        .login-form-wrapper { width: 100%; max-width: 450px; }
+        
+        .back-link { color: var(--grey-btn); text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: 0.3s; display: inline-block; margin-bottom: 40px; }
+        .back-link:hover { color: var(--emerald-main); transform: translateX(-5px); }
+
+        .custom-input {
+            background-color: var(--off-white); border: 1px solid #e0e0e0;
+            border-radius: 12px; padding: 15px 20px; font-size: 1rem; width: 100%; transition: all 0.3s ease;
+        }
+        .custom-input:focus { border-color: var(--emerald-main); box-shadow: 0 0 0 4px rgba(14, 107, 76, 0.1); background-color: white; outline: none; }
+
+        .btn-emerald {
+            background-color: var(--emerald-main); color: #ffffff; font-weight: 700; border: none;
+            border-radius: 50px; padding: 15px; text-transform: uppercase; letter-spacing: 1px; transition: all 0.3s; width: 100%; margin-top: 20px;
+        }
+        .btn-emerald:hover { background-color: var(--emerald-dark); transform: translateY(-2px); box-shadow: 0 10px 20px rgba(14, 107, 76, 0.2); }
+
+        @media (max-width: 991px) {
+            body { flex-direction: column; overflow: auto; }
+            .login-left { width: 100%; height: 30vh; padding: 30px; text-align: center; }
+            .login-right { width: 100%; height: 70vh; padding: 20px; align-items: flex-start; margin-top: 30px;}
+            .back-link { margin-bottom: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Partie Visuelle -->
+    <div class="login-left">
+        <div class="login-left-content">
+            <h1 class="font-serif fw-bold mb-4" style="font-size: clamp(2.5rem, 4vw, 4rem);">Rejoignez<br>la boucle.</h1>
+            <p class="fs-5 opacity-75">Connectez-vous pour finaliser vos achats éco-responsables et suivre l'impact de vos collectes.</p>
+        </div>
+    </div>
+
+    <!-- Partie Formulaire -->
+    <div class="login-right">
+        <div class="login-form-wrapper">
+            <a href="marketplace.html" class="back-link"><i class="fa-solid fa-arrow-left me-2"></i> Retour à la Marketplace</a>
+            
+            <h2 class="font-serif fw-bold mb-2">Bon retour !</h2>
+            <p class="text-muted mb-5">Veuillez saisir vos identifiants pour continuer.</p>
+
+            <form id="loginFormPage">
+                <div class="mb-4">
+                    <label class="fw-bold mb-2 small text-uppercase text-muted">Adresse Email</label>
+                    <input type="email" class="custom-input" placeholder="vous@exemple.com" required>
+                </div>
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between">
+                        <label class="fw-bold mb-2 small text-uppercase text-muted">Mot de passe</label>
+                        <a href="#" class="text-decoration-none small fw-bold" style="color: var(--emerald-main);">Oublié ?</a>
+                    </div>
+                    <input type="password" class="custom-input" placeholder="••••••••" required>
+                </div>
+                
+                <div class="form-check mb-4">
+                    <input type="checkbox" class="form-check-input" id="rememberMe">
+                    <label class="form-check-label text-muted small" for="rememberMe">Se souvenir de moi</label>
+                </div>
+
+                <button type="submit" class="btn-emerald">Se connecter</button>
+            </form>
+            
+            <p class="text-center text-muted small mt-4">
+                Nouveau sur Tire Recycle ? <a href="#" class="fw-bold text-decoration-none" style="color: var(--emerald-main);">Créer un compte</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginFormPage').addEventListener('submit', function(e) {
+            e.preventDefault();
+            // Simule la connexion en stockant une variable dans le navigateur
+            sessionStorage.setItem('tireRecycleLoggedIn', 'true');
+            // Redirige vers la marketplace
+            window.location.href = 'marketplace.html';
+        });
+    </script>
+</body>
+</html>

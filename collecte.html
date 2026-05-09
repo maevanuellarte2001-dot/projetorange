@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organiser une Collecte - Tire Recycle S.A.S</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- VARIABLES DE COULEURS --- */
+        :root {
+            --off-white: #FAF9F6;
+            --pure-white: #FFFFFF;
+            --text-main: #2C3E50;
+            --emerald-main: #0e6b4c; 
+            --emerald-dark: #084c35; 
+            --emerald-light: #e6f3ef;
+            --grey-btn: #7f8c8d;     
+            --grey-btn-hover: #5f6a6b;
+            --input-border: #dcdcdc;
+        }
+
+        body {
+            background-color: var(--off-white);
+            color: var(--text-main);
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .font-serif { font-family: "Playfair Display", serif; }
+
+         /* --- NAVIGATION VERT ÉMERAUDE --- */
+        .navbar-custom {
+            background-color: var(--emerald-main); 
+            background-image: linear-gradient(180deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 30%, rgba(0,0,0,0.1) 100%);
+            backdrop-filter: blur(12px); 
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease-in-out;
+            padding: 10px 0;
+        }
+        
+        /* --- INTÉGRATION DU LOGO --- */
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            font-weight: 900;
+            color: #ffffff !important;
+            letter-spacing: 1px;
+            font-family: "Playfair Display", serif;
+            font-size: 1.5rem;
+        }
+        .navbar-logo {
+            height: 55px; /* Taille optimale pour la barre */
+            width: auto;
+            margin-right: 15px;
+            border-radius: 50%; /* Adapte le fond blanc du logo */
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+        .navbar-brand:hover .navbar-logo {
+            transform: scale(1.05); /* Petit effet de zoom au survol */
+        }
+
+        /* --- LIENS DE NAVIGATION MAGNIFIQUES --- */
+        .nav-link {
+            font-weight: 600;
+            color: rgba(255,255,255,0.85) !important;
+            transition: color 0.3s ease;
+            position: relative;
+            padding-bottom: 5px;
+            margin: 0 15px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-size: 0.85rem;
+        }
+        /* Animation de la ligne sous le texte */
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 0;
+            left: 50%;
+            background-color: #ffffff;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            transform: translateX(-50%);
+        }
+        .nav-link:hover {
+            color: #ffffff !important;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* --- BOUTONS GRIS MAT & BRILLANT --- */
+        .btn-grey {
+            background-color: var(--grey-btn); 
+            background-image: linear-gradient(180deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 35%, rgba(0,0,0,0.1) 100%);
+            color: #ffffff;
+            font-weight: 700;
+            border: 1px solid #6b7778;
+            border-radius: 50px;
+            padding: 10px 32px;
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.4), 0 4px 10px rgba(0,0,0,0.1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.85rem;
+            position: relative;
+            overflow: hidden; 
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+        }
+        .btn-grey::after {
+            content: '';
+            position: absolute;
+            top: 0; 
+            left: -100%;
+            width: 50%; 
+            height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);
+            transform: skewX(-25deg);
+            transition: all 0.6s ease;
+        }
+        .btn-grey:hover {
+            transform: translateY(-2px);
+            background-color: var(--grey-btn-hover);
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.5), 0 6px 15px rgba(0,0,0,0.2);
+            color: #ffffff;
+        }
+        .btn-grey:hover::after {
+            left: 150%;
+        }
+        /* --- HERO COLLECTE --- */
+        .hero-collect {
+            padding: 160px 0 60px 0;
+            text-align: center;
+        }
+        .hero-title { font-size: clamp(2.5rem, 4vw, 3.5rem); font-weight: 900; color: #1a1a1a; margin-bottom: 15px; }
+
+        /* --- TUNNEL DE RÉSERVATION --- */
+        .collect-container { margin-bottom: 100px; }
+        
+        /* Barre de progression */
+        .progress-container {
+            display: flex; justify-content: space-between; position: relative; margin-bottom: 50px;
+        }
+        .progress-container::before {
+            content: ''; background-color: var(--input-border); position: absolute;
+            top: 50%; left: 0; transform: translateY(-50%); height: 3px; width: 100%; z-index: 1;
+        }
+        .progress-bar-fill {
+            background-color: var(--emerald-main); position: absolute; top: 50%; left: 0;
+            transform: translateY(-50%); height: 3px; width: 0%; z-index: 1; transition: width 0.4s ease;
+        }
+        .progress-step {
+            background-color: var(--pure-white); border: 3px solid var(--input-border); border-radius: 50%;
+            height: 40px; width: 40px; display: flex; align-items: center; justify-content: center;
+            font-weight: bold; color: var(--grey-btn); z-index: 2; transition: all 0.4s ease;
+        }
+        .progress-step.active { border-color: var(--emerald-main); color: var(--emerald-main); box-shadow: 0 0 0 5px var(--emerald-light); }
+        .progress-step.completed { background-color: var(--emerald-main); border-color: var(--emerald-main); color: white; }
+
+        /* Étapes du Formulaire */
+        .form-step { display: none; animation: fadeIn 0.5s; }
+        .form-step.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .form-card {
+            background: var(--pure-white); border-radius: 20px; padding: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03);
+        }
+        .step-title { font-size: 1.8rem; font-weight: 800; color: #1a1a1a; margin-bottom: 30px; font-family: "Playfair Display", serif;}
+
+        /* Inputs personnalisés */
+        .custom-input {
+            background-color: var(--off-white); border: 1px solid var(--input-border);
+            border-radius: 12px; padding: 15px 20px; font-size: 1rem; width: 100%;
+            transition: all 0.3s ease; outline: none;
+        }
+        .custom-input:focus { border-color: var(--emerald-main); box-shadow: 0 0 0 4px var(--emerald-light); background-color: white; }
+        
+        .mock-map {
+            height: 200px; width: 100%; border-radius: 12px; background: url('https://images.unsplash.com/photo-1524661135-423995f22d0b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80') center/cover;
+            opacity: 0.5; transition: opacity 0.3s; display: flex; align-items: center; justify-content: center; position: relative;
+        }
+        .mock-map.active { opacity: 1; border: 2px solid var(--emerald-main); }
+        .mock-map-pin { font-size: 2rem; color: var(--emerald-main); text-shadow: 0 2px 10px rgba(0,0,0,0.5); display: none; }
+        .mock-map.active .mock-map-pin { display: block; animation: bounce 1s infinite alternate; }
+        @keyframes bounce { 0% { transform: translateY(0); } 100% { transform: translateY(-10px); } }
+
+        /* Compteurs de volume */
+        .volume-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px; border: 1px solid var(--input-border); border-radius: 15px; margin-bottom: 15px; transition: 0.3s;
+        }
+        .volume-row:hover { border-color: var(--emerald-main); background-color: var(--emerald-light); }
+        .volume-info { display: flex; align-items: center; gap: 15px; }
+        .volume-icon { font-size: 1.5rem; color: var(--emerald-main); width: 40px; text-align: center;}
+        .volume-controls { display: flex; align-items: center; background: white; border-radius: 50px; border: 1px solid var(--input-border); overflow: hidden; }
+        .vol-btn { background: none; border: none; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-main); font-weight: bold; transition: 0.2s;}
+        .vol-btn:hover { background-color: var(--off-white); }
+        .vol-input { width: 40px; text-align: center; border: none; font-weight: bold; outline: none; background: transparent; -moz-appearance: textfield;}
+        .vol-input::-webkit-outer-spin-button, .vol-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+        /* Lien scanner IA */
+        .ai-link-box {
+            background: linear-gradient(135deg, rgba(26, 188, 156, 0.1), rgba(14, 107, 76, 0.1));
+            border: 1px dashed var(--emerald-main); border-radius: 15px; padding: 20px; text-align: center; cursor: pointer; transition: 0.3s;
+        }
+        .ai-link-box:hover { background: rgba(14, 107, 76, 0.1); transform: translateY(-2px); }
+
+        /* --- RÉCAPITULATIF INTELLIGENT (Côté Droit) --- */
+        .summary-card {
+            background: linear-gradient(135deg, var(--emerald-dark) 0%, var(--emerald-main) 100%);
+            border-radius: 24px; padding: 40px; color: white; position: sticky; top: 100px;
+            box-shadow: 0 20px 40px rgba(14, 107, 76, 0.3);
+        }
+        .summary-title { font-family: "Playfair Display", serif; font-size: 1.5rem; font-weight: 700; margin-bottom: 25px; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 15px; }
+        
+        .summary-item { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 0.95rem; }
+        .summary-label { color: rgba(255,255,255,0.7); }
+        .summary-value { font-weight: 600; text-align: right; max-width: 60%; word-wrap: break-word;}
+
+        .co2-box {
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 15px; padding: 25px; text-align: center; margin: 30px 0;
+        }
+        .co2-number { font-family: "Playfair Display", serif; font-size: 3rem; font-weight: 900; line-height: 1; margin: 10px 0; text-shadow: 0 2px 10px rgba(0,0,0,0.2);}
+        
+        /* Réassurance */
+        .trust-badges { display: flex; justify-content: space-around; margin-top: 30px; border-top: 1px solid var(--input-border); padding-top: 30px; }
+        .trust-badge { text-align: center; color: var(--grey-btn); font-size: 0.8rem; }
+        .trust-badge i { font-size: 1.5rem; margin-bottom: 5px; opacity: 0.7; }
+
+         /* --- FOOTER (Vert Émeraude Foncé) --- */
+        .footer-custom {
+            background: linear-gradient(135deg, var(--emerald-main) 0%, var(--emerald-dark) 100%);
+            color: white;
+            padding: 60px 0 30px;
+        }
+        .footer-custom a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        .footer-custom a:hover { color: var(--grey-btn); }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+   <nav class="navbar navbar-expand-lg navbar-custom fixed-top navbar-dark">
+        <div class="container">
+            <!-- Intégration du Logo ici -->
+            <a class="navbar-brand" href="#">
+                <img src="PHOTO-2026-04-28-10-43-09.jpg" alt="" class="navbar-logo">
+                Tire Recycle
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="fonctionnement.html">Fonctionnement</a></li>
+                    <li class="nav-item"><a class="nav-link" href="tracabilite-ia.html">Traçabilité & IA</a></li>
+                    <li class="nav-item"><a class="nav-link" href="marketplace.html">Marketplace</a></li>
+                    <li class="nav-item ms-lg-4 mt-3 mt-lg-0">
+                        <a class="btn btn-grey" href="contact.html">Contact</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+   
+
+    <!-- HERO COLLECTE -->
+    <header class="hero-collect">
+        <div class="container">
+            <h1 class="font-serif hero-title">Planifiez votre collecte.</h1>
+            <p class="text-muted fs-5">L'intelligence artificielle se charge de la logistique. Vous vous chargez de l'impact.</p>
+        </div>
+    </header>
+
+    <!-- TUNNEL DE RÉSERVATION -->
+    <section class="collect-container container">
+        <div class="row g-5">
+            
+            <!-- COLONNE GAUCHE : FORMULAIRE MULTI-ÉTAPES -->
+            <div class="col-lg-7 col-xl-8">
+                
+                <!-- Barre de progression -->
+                <div class="progress-container">
+                    <div class="progress-bar-fill" id="progressFill"></div>
+                    <div class="progress-step active" id="stepIndicator1">1</div>
+                    <div class="progress-step" id="stepIndicator2">2</div>
+                    <div class="progress-step" id="stepIndicator3">3</div>
+                </div>
+
+                <div class="form-card">
+                    
+                    <!-- ÉTAPE 1 : LOCALISATION -->
+                    <div class="form-step active" id="step1">
+                        <h3 class="step-title">Où se trouvent les pneus ?</h3>
+                        <div class="mb-4">
+                            <label class="fw-bold mb-2 small text-uppercase text-muted">Adresse de collecte</label>
+                            <div class="position-relative">
+                                <i class="fa-solid fa-location-dot position-absolute top-50 translate-middle-y ms-3 text-muted"></i>
+                                <input type="text" class="custom-input ps-5" id="addressInput" placeholder="Saisissez une adresse, un code postal..." autocomplete="off">
+                            </div>
+                        </div>
+                        <!-- Fausse carte qui s'active quand on tape -->
+                        <div class="mock-map mb-4" id="mockMap">
+                            <i class="fa-solid fa-location-dot mock-map-pin"></i>
+                            <span class="text-white fw-bold px-3 py-1 rounded-pill" style="background: rgba(0,0,0,0.5); z-index: 2; position: absolute;" id="mapText">En attente de l'adresse...</span>
+                        </div>
+                        <div class="d-flex justify-content-end">
+                            <button class="btn btn-grey" onclick="nextStep(2)">Continuer <i class="fa-solid fa-arrow-right ms-2"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- ÉTAPE 2 : VOLUME -->
+                    <div class="form-step" id="step2">
+                        <h3 class="step-title">Quel est le volume à collecter ?</h3>
+                        
+                        <!-- Option IA -->
+                        <a href="tracabilite-ia.html" class="text-decoration-none text-dark">
+                            <div class="ai-link-box mb-4">
+                                <i class="fa-solid fa-camera mb-2 fs-3 text-emerald" style="color: var(--emerald-main);"></i>
+                                <h6 class="fw-bold m-0">Utiliser l'IA pour évaluer</h6>
+                                <p class="text-muted small m-0">Prenez une photo, on s'occupe de compter.</p>
+                            </div>
+                        </a>
+
+                        <div class="text-center text-muted mb-4 small fw-bold">OU SAISISSEZ MANUELLEMENT</div>
+
+                        <!-- Lignes de compteurs -->
+                        <div class="volume-row">
+                            <div class="volume-info">
+                                <i class="fa-solid fa-car volume-icon"></i>
+                                <div><div class="fw-bold">Véhicule Tourisme</div><div class="small text-muted">~8kg / pneu</div></div>
+                            </div>
+                            <div class="volume-controls">
+                                <button class="vol-btn" onclick="updateCount('tourisme', -1)">-</button>
+                                <input type="number" id="volTourisme" class="vol-input" value="0" readonly>
+                                <button class="vol-btn" onclick="updateCount('tourisme', 1)">+</button>
+                            </div>
+                        </div>
+
+                        <div class="volume-row">
+                            <div class="volume-info">
+                                <i class="fa-solid fa-truck volume-icon"></i>
+                                <div><div class="fw-bold">Poids Lourd & Bus</div><div class="small text-muted">~40kg / pneu</div></div>
+                            </div>
+                            <div class="volume-controls">
+                                <button class="vol-btn" onclick="updateCount('camion', -1)">-</button>
+                                <input type="number" id="volCamion" class="vol-input" value="0" readonly>
+                                <button class="vol-btn" onclick="updateCount('camion', 1)">+</button>
+                            </div>
+                        </div>
+
+                        <div class="volume-row">
+                            <div class="volume-info">
+                                <i class="fa-solid fa-tractor volume-icon"></i>
+                                <div><div class="fw-bold">Agricole & Génie Civil</div><div class="small text-muted">~80kg / pneu</div></div>
+                            </div>
+                            <div class="volume-controls">
+                                <button class="vol-btn" onclick="updateCount('agricole', -1)">-</button>
+                                <input type="number" id="volAgricole" class="vol-input" value="0" readonly>
+                                <button class="vol-btn" onclick="updateCount('agricole', 1)">+</button>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-5">
+                            <button class="btn btn-outline-secondary rounded-pill px-4 fw-bold border-0" onclick="prevStep(1)"><i class="fa-solid fa-arrow-left me-2"></i> Retour</button>
+                            <button class="btn btn-grey" onclick="nextStep(3)">Continuer <i class="fa-solid fa-arrow-right ms-2"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- ÉTAPE 3 : PLANIFICATION -->
+                    <div class="form-step" id="step3">
+                        <h3 class="step-title">Quand passons-nous ?</h3>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="fw-bold mb-2 small text-uppercase text-muted">Date souhaitée</label>
+                                <input type="date" class="custom-input" id="dateInput">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="fw-bold mb-2 small text-uppercase text-muted">Créneau horaire</label>
+                                <select class="custom-input" id="timeInput">
+                                    <option value="" disabled selected>Choisissez...</option>
+                                    <option value="Matin (8h - 12h)">Matin (8h - 12h)</option>
+                                    <option value="Après-midi (13h - 17h)">Après-midi (13h - 17h)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="fw-bold mb-2 small text-uppercase text-muted">Instructions pour le chauffeur (Optionnel)</label>
+                            <textarea class="custom-input" id="instructionsInput" rows="3" placeholder="Code portail, spécificités d'accès..."></textarea>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mt-5">
+                            <button class="btn btn-outline-secondary rounded-pill px-4 fw-bold border-0" onclick="prevStep(2)"><i class="fa-solid fa-arrow-left me-2"></i> Retour</button>
+                            <!-- Bouton qui n'est qu'un lien pour ne pas changer de page dans la démo -->
+                            <button class="btn btn-grey" onclick="document.getElementById('finalSubmitBtn').click()">Terminer</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- COLONNE DROITE : RÉCAPITULATIF FIXE -->
+            <div class="col-lg-5 col-xl-4">
+                <div class="summary-card">
+                    <h4 class="summary-title">Récapitulatif</h4>
+                    
+                    <div class="summary-item">
+                        <span class="summary-label">Lieu</span>
+                        <span class="summary-value" id="sumAddress">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Volume Total</span>
+                        <span class="summary-value"><span id="sumVolume">0</span> pneu(s)</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Passage</span>
+                        <span class="summary-value" id="sumDate">-</span>
+                    </div>
+
+                    <!-- Calculateur CO2 Gamifié -->
+                    <div class="co2-box">
+                        <div class="small text-uppercase tracking-wide fw-bold" style="letter-spacing: 1px; color: rgba(255,255,255,0.8);">Impact Estimé</div>
+                        <div class="co2-number"><span id="sumCo2">0</span> <span style="font-size: 1.2rem; font-weight: normal; font-family: 'Montserrat', sans-serif;">kg CO2</span></div>
+                        <div class="small" style="color: rgba(255,255,255,0.7);">économisés par votre geste</div>
+                    </div>
+
+                    <!-- Bouton final activé uniquement à la fin -->
+                    <button class="btn btn-emerald mt-2" id="finalSubmitBtn" disabled>Valider la collecte</button>
+                </div>
+
+                <!-- Réassurance -->
+                <div class="trust-badges">
+                    <div class="trust-badge"><i class="fa-solid fa-leaf"></i><br>100% Recyclé</div>
+                    <div class="trust-badge"><i class="fa-solid fa-truck-fast"></i><br>Sous 48h</div>
+                    <div class="trust-badge"><i class="fa-solid fa-shield-halved"></i><br>Certifié</div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <footer class="footer-custom">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4 pe-lg-5">
+                    <h5 class="fw-bold text-white mb-4 fs-4" style="font-family: 'Playfair Display', serif;">
+                        <img src="PHOTO-2026-04-28-10-43-09.jpg" alt="Logo" style="height: 30px; border-radius: 50%; margin-right: 10px; vertical-align: middle;"> Tire Recycle
+                    </h5>
+                    <p class="text-white-50 lh-lg">L'écosystème numérique qui transforme un déchet encombrant en une ressource précieuse, avec transparence et intelligence.</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold text-white mb-4 fs-5" style="font-family: 'Playfair Display', serif;">Liens Rapides</h5>
+                    <ul class="list-unstyled lh-lg">
+                        <li><a href="collecte.html"><i class="fa-solid fa-angle-right me-2 small"></i>Demander une collecte</a></li>
+                        <li><a href="marketplace.html"><i class="fa-solid fa-angle-right me-2 small"></i>Marketplace du recyclé</a></li>
+                        <li><a href="carte.html"><i class="fa-solid fa-angle-right me-2 small"></i>Carte de collecte</a></li>
+                        <li><a href="contact.html"><i class="fa-solid fa-angle-right me-2 small"></i>Nous contacter</a></li>
+                    </ul>
+                </div>              
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold text-white mb-4 fs-5" style="font-family: 'Playfair Display', serif;">Newsletter</h5>
+                    <p class="text-white-50 mb-3">Restez informé de notre impact écologique.</p>
+                    <div class="input-group">
+                        <input type="email" class="form-control bg-light border-0 py-2" placeholder="Votre email" aria-label="Email">
+                        <button class="btn btn-grey rounded-end" type="button" style="border-radius: 0 5px 5px 0;">S'inscrire</button>
+                    </div>
+                </div>
+            </div>
+            <hr class="border-light opacity-10 mt-5 mb-4">
+            <div class="text-center text-white-50">
+                <small>&copy; 2026 Tire Recycle S.A.S. Tous droits réservés.</small>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- SCRIPT DE LOGIQUE DU TUNNEL -->
+     <script>
+// Variables d'état
+let currentStep = 1;
+let counts = { tourisme: 0, camion: 0, agricole: 0 };
+
+// DOM Elements
+const addressInput = document.getElementById('addressInput');
+const mockMap = document.getElementById('mockMap');
+const mapText = document.getElementById('mapText');
+const dateInput = document.getElementById('dateInput');
+const timeInput = document.getElementById('timeInput');
+const finalSubmitBtn = document.getElementById('finalSubmitBtn');
+
+// Summary Elements
+const sumAddress = document.getElementById('sumAddress');
+const sumVolume = document.getElementById('sumVolume');
+const sumDate = document.getElementById('sumDate');
+const sumCo2 = document.getElementById('sumCo2');
+
+// Animation "Fausse Carte" à la saisie de l'adresse
+addressInput.addEventListener('input', (e) => {
+    if(e.target.value.length > 3) {
+        mockMap.classList.add('active');
+        mapText.innerText = "Position localisée";
+        mapText.style.background = "var(--emerald-main)";
+        sumAddress.innerText = e.target.value;
+    } else {
+        mockMap.classList.remove('active');
+        mapText.innerText = "En attente de l'adresse...";
+        mapText.style.background = "rgba(0,0,0,0.5)";
+        sumAddress.innerText = "-";
+    }
+    checkValidation();
+});
+
+// Mise à jour des dates dans le récapitulatif
+function updateDateSummary() {
+    let dateVal = dateInput.value;
+    let timeVal = timeInput.value;
+    if(dateVal) {
+        let d = new Date(dateVal);
+        sumDate.innerText = d.toLocaleDateString('fr-FR') + (timeVal ? " " + timeVal : "");
+    } else {
+        sumDate.innerText = "-";
+    }
+    checkValidation();
+}
+dateInput.addEventListener('change', updateDateSummary);
+timeInput.addEventListener('change', updateDateSummary);
+
+// Fonction pour mettre à jour les compteurs (+ / -)
+function updateCount(type, change) {
+    let newVal = counts[type] + change;
+    if (newVal < 0) newVal = 0; 
+    counts[type] = newVal;
+    
+    let inputId = type === 'tourisme' ? 'volTourisme' : (type === 'camion' ? 'volCamion' : 'volAgricole');
+    document.getElementById(inputId).value = counts[type];
+    
+    let totalTires = counts.tourisme + counts.camion + counts.agricole;
+    let totalCo2 = (counts.tourisme * 8) + (counts.camion * 40) + (counts.agricole * 80);
+    
+    sumVolume.innerText = totalTires;
+    animateValue("sumCo2", parseInt(sumCo2.innerText || 0), totalCo2, 500);
+    
+    checkValidation();
+}
+
+// Animation des chiffres
+function animateValue(id, start, end, duration) {
+    if (start === end) return;
+    var range = end - start;
+    var current = start;
+    var increment = end > start ? 1 : -1;
+    var stepTime = Math.abs(Math.floor(duration / range));
+    var obj = document.getElementById(id);
+    var timer = setInterval(function() {
+        current += increment;
+        obj.innerHTML = current;
+        if (current == end) {
+            clearInterval(timer);
+        }
+    }, stepTime);
+}
+
+// Navigation entre les étapes
+function nextStep(step) {
+    document.getElementById('step' + currentStep).classList.remove('active');
+    document.getElementById('stepIndicator' + currentStep).classList.remove('active');
+    document.getElementById('stepIndicator' + currentStep).classList.add('completed');
+    
+    currentStep = step;
+    
+    document.getElementById('step' + currentStep).classList.add('active');
+    document.getElementById('stepIndicator' + currentStep).classList.add('active');
+    
+    updateProgressBar();
+}
+
+function prevStep(step) {
+    document.getElementById('step' + currentStep).classList.remove('active');
+    document.getElementById('stepIndicator' + currentStep).classList.remove('active');
+    
+    currentStep = step;
+    
+    document.getElementById('step' + currentStep).classList.add('active');
+    document.getElementById('stepIndicator' + currentStep).classList.remove('completed');
+    document.getElementById('stepIndicator' + currentStep).classList.add('active');
+    
+    updateProgressBar();
+}
+
+function updateProgressBar() {
+    const fill = document.getElementById('progressFill');
+    if(currentStep === 1) fill.style.width = '0%';
+    if(currentStep === 2) fill.style.width = '50%';
+    if(currentStep === 3) fill.style.width = '100%';
+}
+
+// Vérification finale pour activer le bouton de validation
+function checkValidation() {
+    let total = counts.tourisme + counts.camion + counts.agricole;
+    if(addressInput.value.length > 3 && total > 0 && dateInput.value !== "") {
+        finalSubmitBtn.disabled = false;
+    } else {
+        finalSubmitBtn.disabled = true;
+    }
+}
+
+// =======================================================
+// UNIQUE ÉVÉNEMENT DE SOUMISSION VERS MYSQL
+// =======================================================
+finalSubmitBtn.addEventListener('click', async () => {
+    finalSubmitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i> Traitement...';
+    finalSubmitBtn.disabled = true;
+
+    // Récupération sécurisée des instructions (vérifie que l'ID existe)
+    const instructionsInput = document.getElementById('instructionsInput') || document.querySelector('textarea');
+    
+    const requestData = {
+        adresse: addressInput.value.trim(),
+        volTourisme: counts.tourisme,
+        volCamion: counts.camion,
+        volAgricole: counts.agricole,
+        totalTires: counts.tourisme + counts.camion + counts.agricole,
+        totalCo2: parseInt(document.getElementById('sumCo2').innerText),
+        datePassage: dateInput.value,
+        creneau: timeInput.value,
+        instructions: instructionsInput ? instructionsInput.value.trim() : ""
+    };
+
+    try {
+        const response = await fetch('/api/collectes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(requestData)
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+            alert("Félicitations ! Votre demande de collecte a été enregistrée dans notre base de données MySQL. Notre logistique va prendre le relais.");
+            window.location.href = "index.html";
+        } else {
+            alert("Erreur lors de l'enregistrement : " + data.message);
+            finalSubmitBtn.innerHTML = 'Valider la collecte';
+            finalSubmitBtn.disabled = false;
+        }
+    } catch (error) {
+        console.error("Erreur réseau :", error);
+        alert("Impossible de contacter le serveur de collecte.");
+        finalSubmitBtn.innerHTML = 'Valider la collecte';
+        finalSubmitBtn.disabled = false;
+    }
+});
+</script>
+</body>
+</html>

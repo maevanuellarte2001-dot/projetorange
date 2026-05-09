@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact - Tire Recycle S.A.S</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- VARIABLES DE COULEURS --- */
+        :root {
+            --off-white: #FAF9F6;
+            --pure-white: #FFFFFF;
+            --text-main: #2C3E50;
+            --emerald-main: #0e6b4c; 
+            --emerald-dark: #084c35; 
+            --emerald-light: #e6f3ef;
+            --grey-btn: #7f8c8d;     
+            --grey-btn-hover: #5f6a6b;
+            --input-border: #dcdcdc;
+        }
+
+        body {
+            background-color: var(--off-white);
+            color: var(--text-main);
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .font-serif { font-family: "Playfair Display", serif; }
+
+        /* --- NAVIGATION --- */
+        .navbar-custom {
+            background-color: var(--emerald-main); 
+            background-image: linear-gradient(180deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 30%, rgba(0,0,0,0.1) 100%);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15); padding: 10px 0;
+        }
+        .navbar-brand {
+            display: flex; align-items: center; font-weight: 900; color: #ffffff !important;
+            letter-spacing: 1px; font-family: "Playfair Display", serif; font-size: 1.5rem;
+        }
+        .navbar-logo { height: 50px; width: auto; margin-right: 12px; border-radius: 50%; }
+        
+        .nav-link {
+            font-weight: 600; color: rgba(255,255,255,0.85) !important;
+            margin: 0 10px; text-transform: uppercase; letter-spacing: 1px; font-size: 0.85rem;
+            position: relative;
+        }
+        .nav-link::after {
+            content: ''; position: absolute; width: 0; height: 2px; bottom: 0; left: 50%;
+            background-color: #ffffff; transition: all 0.4s ease; transform: translateX(-50%);
+        }
+        .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+
+        /* --- BOUTONS --- */
+        .btn-grey {
+            background-color: var(--grey-btn); color: #ffffff; font-weight: 700; 
+            border: none; border-radius: 50px; padding: 12px 30px; text-transform: uppercase; 
+            letter-spacing: 1px; transition: all 0.3s;
+        }
+        .btn-grey:hover { background-color: var(--grey-btn-hover); color: white; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.1);}
+        
+        .btn-emerald {
+            background-color: var(--emerald-main); color: #ffffff; font-weight: 700; 
+            border: none; border-radius: 50px; padding: 15px 35px; text-transform: uppercase; 
+            letter-spacing: 1px; transition: all 0.3s; box-shadow: 0 10px 20px rgba(14, 107, 76, 0.2);
+        }
+        .btn-emerald:hover { background-color: var(--emerald-dark); color: white; transform: translateY(-3px); box-shadow: 0 15px 25px rgba(14, 107, 76, 0.4);}
+
+        /* --- HERO CONTACT --- */
+        .hero-contact {
+            position: relative;
+            padding: clamp(150px, 15vw, 200px) 0 clamp(80px, 10vw, 120px) 0; 
+            text-align: center; 
+            color: white; 
+            /* Image de bureau moderne ou d'échange */
+            background: url('https://images.unsplash.com/photo-1600880292203-757bb62b4baf?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+        }
+        .hero-contact::before {
+            content: '';
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.4), rgba(14, 107, 76, 0.8));
+            z-index: 1;
+        }
+        .hero-contact .container { position: relative; z-index: 2; }
+        .hero-title { 
+            font-size: clamp(2.5rem, 5vw, 4.5rem); 
+            font-weight: 900; 
+            color: #ffffff; margin-bottom: 20px; text-shadow: 2px 2px 15px rgba(0,0,0,0.5);
+        }
+
+        /* --- SECTION CONTACT (Formulaire + Infos) --- */
+        .contact-section { padding: 80px 0 120px 0; }
+        
+        .form-card {
+            background: var(--pure-white); border-radius: 20px; padding: 50px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.02);
+            height: 100%;
+        }
+        .form-title { font-size: 2.2rem; font-weight: 900; color: #1a1a1a; margin-bottom: 10px; }
+
+        /* Inputs personnalisés */
+        .custom-input {
+            background-color: var(--off-white); border: 1px solid var(--input-border);
+            border-radius: 12px; padding: 15px 20px; font-size: 1rem; width: 100%;
+            transition: all 0.3s ease; outline: none; margin-bottom: 25px;
+        }
+        .custom-input:focus { border-color: var(--emerald-main); box-shadow: 0 0 0 4px var(--emerald-light); background-color: white; }
+        
+        textarea.custom-input { resize: vertical; min-height: 150px; }
+
+        /* Cartes d'informations */
+        .info-card {
+            background: var(--pure-white); border-radius: 15px; padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.02);
+            margin-bottom: 20px; display: flex; align-items: flex-start; gap: 20px;
+            transition: transform 0.3s ease;
+        }
+        .info-card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(0,0,0,0.06); }
+        .info-icon {
+            width: 50px; height: 50px; border-radius: 50%; background-color: var(--emerald-light);
+            color: var(--emerald-main); display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; flex-shrink: 0;
+        }
+        .info-title { font-family: "Playfair Display", serif; font-weight: 700; font-size: 1.2rem; margin-bottom: 5px; color: #1a1a1a;}
+        .info-text { color: #6c757d; margin: 0; font-size: 0.95rem; line-height: 1.6;}
+
+        /* Carte géographique stylisée */
+        .map-wrapper {
+            border-radius: 20px; overflow: hidden; height: 250px; width: 100%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); margin-top: 30px;
+        }
+        .map-wrapper img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(20%); transition: filter 0.3s; }
+        .map-wrapper:hover img { filter: grayscale(0%); }
+
+        /* --- FOOTER --- */
+        .footer-custom {
+            background: linear-gradient(135deg, var(--emerald-main) 0%, var(--emerald-dark) 100%);
+            color: white; padding: 60px 0 30px;
+        }
+        .footer-custom a { color: rgba(255,255,255,0.8); text-decoration: none; transition: 0.2s; }
+        .footer-custom a:hover { color: var(--grey-btn); }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-custom fixed-top navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <img src="logo.png" alt="Logo" class="navbar-logo">
+                <span class="d-none d-sm-inline">Tire Recycle</span>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end text-center text-lg-start" id="navbarNav">
+                <ul class="navbar-nav align-items-center mt-3 mt-lg-0">
+                    <li class="nav-item mb-2 mb-lg-0"><a class="nav-link" href="fonctionnement.html">Fonctionnement</a></li>
+                    <li class="nav-item mb-2 mb-lg-0"><a class="nav-link" href="tracabilite-ia.html">Traçabilité & IA</a></li>
+                    <li class="nav-item mb-3 mb-lg-0"><a class="nav-link" href="marketplace.html">Marketplace</a></li>
+                    <li class="nav-item ms-lg-4">
+                        <a class="btn btn-grey btn-sm px-4" href="#">Contact</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO CONTACT -->
+    <header class="hero-contact">
+        <div class="container px-4">
+            <h1 class="font-serif hero-title">Parlons d'avenir.</h1>
+            <p class="lead text-light opacity-75 mx-auto" style="max-width: 700px;">
+                Que vous soyez un particulier souhaitant recycler, ou un industriel cherchant des matériaux certifiés, notre équipe est à votre écoute.
+            </p>
+        </div>
+    </header>
+
+    <!-- SECTION CONTACT -->
+    <section class="contact-section">
+        <div class="container">
+            <div class="row g-5">
+                
+                <!-- FORMULAIRE (Gauche) -->
+                <div class="col-lg-7">
+                    <div class="form-card">
+                        <h2 class="font-serif form-title">Envoyez-nous un message</h2>
+                        <p class="text-muted mb-5">Remplissez le formulaire ci-dessous. Nous nous engageons à vous répondre sous 24 heures ouvrées.</p>
+                        
+                        <form id="contactForm">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label class="fw-bold mb-2 small text-uppercase text-muted">Prénom & Nom</label>
+                                    <input type="text" class="custom-input" placeholder="Jean Dupont" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="fw-bold mb-2 small text-uppercase text-muted">Adresse Email</label>
+                                    <input type="email" class="custom-input" placeholder="jean@exemple.com" required>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="fw-bold mb-2 small text-uppercase text-muted">Sujet de votre demande</label>
+                                <select class="custom-input" required>
+                                    <option value="" disabled selected>Sélectionnez un sujet...</option>
+                                    <option value="collecte">Demande d'informations sur une collecte</option>
+                                    <option value="marketplace">Questions sur les produits (Marketplace)</option>
+                                    <option value="partenariat">Partenariat B2B / Industriel</option>
+                                    <option value="tech">Intégration API & Technologie</option>
+                                    <option value="autre">Autre demande</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="fw-bold mb-2 small text-uppercase text-muted">Votre Message</label>
+                                <textarea class="custom-input" placeholder="Comment pouvons-nous vous aider ?" required></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-emerald w-100" id="submitBtn">
+                                <i class="fa-regular fa-paper-plane me-2"></i> Envoyer le message
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- COORDONNÉES (Droite) -->
+                <div class="col-lg-5">
+                    
+                    <div class="info-card">
+                        <div class="info-icon"><i class="fa-solid fa-map-location-dot"></i></div>
+                        <div>
+                            <h4 class="info-title">Siège Social</h4>
+                            <p class="info-text">Tire Recycle S.A.S<br>14 Avenue de l'Innovation, Éco-Parc<br>75000 Paris, France</p>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-icon"><i class="fa-solid fa-envelope-open-text"></i></div>
+                        <div>
+                            <h4 class="info-title">Contact Direct</h4>
+                            <p class="info-text"><strong>Email :</strong> contact@tirerecycle.com<br><strong>Tél :</strong> +33 (0)1 23 45 67 89</p>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-icon"><i class="fa-regular fa-clock"></i></div>
+                        <div>
+                            <h4 class="info-title">Heures d'ouverture</h4>
+                            <p class="info-text">Du Lundi au Vendredi<br>08:30 - 18:00<br><em>Support IA disponible 24/7.</em></p>
+                        </div>
+                    </div>
+
+                    <!-- Fausse carte stylisée -->
+                    <div class="map-wrapper">
+                        <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Carte de localisation">
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer-custom">
+        <div class="container">
+            <div class="row text-center text-md-start">
+                <div class="col-md-4 mb-4 pe-lg-5">
+                    <h5 class="fw-bold text-white mb-4 fs-4 font-serif d-flex align-items-center justify-content-center justify-content-md-start">
+                        <img src="logo.png" alt="Logo" style="height: 30px; border-radius: 50%; margin-right: 10px;"> Tire Recycle
+                    </h5>
+                    <p class="text-white-50 lh-lg small">L'écosystème numérique qui transforme un déchet encombrant en une ressource précieuse, avec transparence et intelligence.</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold text-white mb-4 fs-5 font-serif">Liens Rapides</h5>
+                    <ul class="list-unstyled lh-lg small">
+                        <li><a href="collecte.html"><i class="fa-solid fa-angle-right me-2 d-none d-md-inline"></i>Demander une collecte</a></li>
+                        <li><a href="marketplace.html"><i class="fa-solid fa-angle-right me-2 d-none d-md-inline"></i>Marketplace du recyclé</a></li>
+                        <li><a href="#"><i class="fa-solid fa-angle-right me-2 d-none d-md-inline"></i>Tableau de bord</a></li>
+                    </ul>
+                </div>              
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold text-white mb-4 fs-5 font-serif">Contact & API</h5>
+                    <p class="text-white-50 mb-3 small">Pour intégrer notre technologie à vos systèmes, contactez notre équipe technique.</p>
+                    <a href="#" class="btn btn-outline-light rounded-pill btn-sm px-4">Documentation Développeurs</a>
+                </div>
+            </div>
+            <hr class="border-light opacity-10 mt-4 mb-4">
+            <div class="text-center text-white-50">
+                <small>&copy; 2026 Tire Recycle S.A.S. Tous droits réservés.</small>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- SCRIPT DE SOUMISSION DU FORMULAIRE -->
+    <script>
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault(); // Empêche le rechargement de la page
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.innerHTML;
+            
+            // Animation de chargement
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i> Envoi en cours...';
+            submitBtn.style.backgroundColor = 'var(--emerald-dark)';
+            
+            // Simulation d'envoi réseau (2 secondes)
+            setTimeout(() => {
+                submitBtn.innerHTML = '<i class="fa-solid fa-check me-2"></i> Message envoyé !';
+                submitBtn.style.backgroundColor = '#1abc9c'; // Vert succès
+                
+                // Réinitialiser le formulaire
+                document.getElementById('contactForm').reset();
+                
+                // Remettre le bouton normal après 3 secondes
+                setTimeout(() => {
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.style.backgroundColor = '';
+                }, 3000);
+                
+            }, 1500);
+        });
+    </script>
+</body>
+</html>
